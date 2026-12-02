@@ -59,12 +59,12 @@ struct Gpm {
         enabled=!nvmlGpmSampleAlloc(&sample[0]) && !nvmlGpmSampleAlloc(&sample[1]);
     }
     bool take(int i) {return enabled && nvmlGpmSampleGet(dev,sample[i])==NVML_SUCCESS;}
-    double bandwidth() {
+    double bandwidth(unsigned metric=NVML_GPM_METRIC_DRAM_BW_UTIL) {
         nvmlGpmMetricsGet_t req{};
         req.version=NVML_GPM_METRICS_GET_VERSION;
         req.numMetrics=1;
         req.sample1=sample[0]; req.sample2=sample[1];
-        req.metrics[0].metricId=NVML_GPM_METRIC_DRAM_BW_UTIL;
+        req.metrics[0].metricId=metric;
         if(nvmlGpmMetricsGet(&req) || req.metrics[0].nvmlReturn) return NAN;
         return req.metrics[0].value;
     }

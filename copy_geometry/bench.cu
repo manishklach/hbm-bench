@@ -2,6 +2,7 @@
 #include "../hbm_bench.cu"
 #undef main
 #include <cstring>
+#include <memory>
 
 template<class T>
 __global__ void width_copy(const T *__restrict__ src,T *__restrict__ dst,size_t n) {
@@ -17,6 +18,8 @@ int main(int argc,char **argv) {
     crossed=crossed||profile;
     if(argc!=1 && !crossed) return 2;
     int cells=crossed?8:4;
+    std::unique_ptr<Gpm> monitor;
+    if(profile && getenv("HBM_PROFILE_GPM")) monitor=std::make_unique<Gpm>();
     int count; CUDA(cudaGetDeviceCount(&count));
     cudaDeviceProp prop{}; CUDA(cudaGetDeviceProperties(&prop,0));
     if(count!=1 || std::string(prop.name)!="NVIDIA H200") return 2;
@@ -35,7 +38,7 @@ int main(int argc,char **argv) {
     printf("{\"cells\":%d,\"model\":\"%s\",\"sm_count\":%d,\"array_bytes\":%zu}\n",cells,prop.name,prop.multiProcessorCount,bytes);
     for(int copies : {1,32,100}) {
         if(profile && copies!=32) continue;
-        for(int rep=0;rep<=(profile?1:8);rep++) {
+        for(int rep=0;rep<=(profile && !monitor?1:8);rep++) {
             for(int slot=0;slot<cells;slot++) {
                 int cell=(slot+rep)%cells;
                 if(profile && cell!=selected) continue;
@@ -43,6 +46,7 @@ int main(int argc,char **argv) {
                 int blocks=cell>=cells/2?int(n/1024):small;
                 bool wide=cell%2;
                 CUDA(cudaMemset(dst,0xff,bytes)); CUDA(cudaDeviceSynchronize());
+                bool sampled=monitor && monitor->take(0);
                 CUDA(cudaEventRecord(start));
                 for(int copy=0;copy<copies;copy++){
                     if(wide) width_copy<float4><<<blocks,threads>>>((float4*)src,(float4*)dst,n/4);
@@ -50,6 +54,11 @@ int main(int argc,char **argv) {
                 }
                 CUDA(cudaEventRecord(end)); CUDA(cudaEventSynchronize(end));
                 float ms; CUDA(cudaEventElapsedTime(&ms,start,end));
+                if(sampled && monitor->take(1)) {
+                    double dram=monitor->bandwidth(), occ=monitor->bandwidth(NVML_GPM_METRIC_SM_OCCUPANCY);
+                    if(std::isfinite(dram) && std::isfinite(occ))
+                        fprintf(stderr,"%d,%d,%.9g,%.9g\n",cell,rep,occ,dram);
+                }
                 CUDA(cudaMemset(bad,0,sizeof(unsigned)));
                 validate<<<small,256>>>(dst,n,false,bad);
                 unsigned mismatch; CUDA(cudaMemcpy(&mismatch,bad,sizeof(unsigned),cudaMemcpyDeviceToHost));
