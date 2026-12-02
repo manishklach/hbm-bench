@@ -24,3 +24,5 @@ BabelStream used its own CUDA kernels and timed individual operations. HBM Bench
 ## What the temperature sensor could see
 
 Only 119 of 352 timed windows contained a complete periodic sensor read. All repeats have boundary readings, and all 14 plotted repeats have interior observations. We left the other windows' interior temperatures unfilled. HBM temperature is a device-level reading; repeated polls can return cached values. Four health snapshots showed zero reported device-memory ECC errors and zero remapped rows. Those snapshots describe the observed sweeps and cannot establish long-term health. [Verified packet](../../results/thermal/packet.json) · [Replay guide](../thermal-replay.md)
+
+A follow-up crossed both harnesses with the same compiled kernels at 1, 32 and 100 copies per window. It isolates the large discrepancy to the kernel implementation and its launch geometry on this H200. [Matched COPY study and graphs](one-h200-two-timers.md)
