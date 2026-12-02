@@ -76,7 +76,7 @@ struct MemoryTelemetry {
             std::string name=std::string(aggregate?"aggregate_":"volatile_")+(ue?"uncorrected":"corrected");
             fputc(',',f);reading(f,name.c_str(),st,count);
         }
-        unsigned ce=0,ue=0;nvmlEnableState_t pend{},fail{};
+        unsigned ce=0,ue=0,pend=0,fail=0;
         rc=nvmlDeviceGetRemappedRows(dev,&ce,&ue,&pend,&fail);
         fputc(',',f);reading(f,"remapped_correctable",rc,ce);fputc(',',f);reading(f,"remapped_uncorrectable",rc,ue);
         fputc(',',f);reading(f,"remap_pending",rc,pend);fputc(',',f);reading(f,"remap_failure",rc,fail);
