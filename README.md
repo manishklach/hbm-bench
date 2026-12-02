@@ -2,6 +2,8 @@
 
 A standalone CUDA benchmark for effective device-memory bandwidth. Its first H200 pilot measures COPY and TRIAD across working-set sizes and compares known payload throughput with NVML GPU Performance Monitoring (GPM) over different timing windows.
 
+On one H200 at an observed 3,201 MHz memory clock, COPY sustained 3,865.1–3,867.6 effective GB/s over 44–47 °C HBM, and TRIAD sustained 4,142.7–4,146.1 GB/s over 50–52 °C. Each range covers seven matched long-window repeats. The external-reference comparison still failed its 5% gate. [Technical blog and graphs](docs/blog/h200-at-fixed-clock.md) · [Replay guide](docs/thermal-replay.md) · [Verified bundle](results/thermal/evidence/)
+
 ## Frozen pilot protocol
 
 - One Runpod H200 SXM. FP32 arrays, each 8, 16, 32, 64, 128, 256, 512, 1024, 2048 or 4096 MiB. COPY reads one array and writes one; TRIAD reads two and writes one. Size always means bytes **per array**. Compare the total active footprint with the measured L2 capacity.
