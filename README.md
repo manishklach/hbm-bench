@@ -58,3 +58,7 @@ The [24-condition COPY comparison](results/copy-block-threads/) isolates both la
 At 528 blocks, raising threads per block from 256 to 1,024 improved both scalar and float4 bandwidth. At 262,144 blocks it reduced both by about 32% at 32 copies. The crossover held at 1 and 100 copies on this allocation. [Technical blog and graphs](docs/blog/width-and-grid.md#when-increasing-threads-per-block-reverses-the-result) · [Verified bundle](results/copy-block-threads/evidence/) · [Replay guide](docs/copy-geometry.md#replay-the-crossed-block-count-experiment)
 
 [H200 crossover profile](results/copy-profile/) compares measured SM occupancy, DRAM bandwidth utilization and effective GB/s across all four grids and both widths, with the Nsight counter-access diagnostic.
+
+## H200 dependent-load latency
+
+The [pointer-chase sweep](results/pointer-chase/) measures one dependent global load at a time across 4-192 MiB, including the 60 MiB L2 boundary. Each repeat includes SM clock, memory clock and HBM temperature snapshots. [CUDA kernel](pointer_chase/bench.cu)
