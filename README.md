@@ -11,3 +11,26 @@ A standalone CUDA benchmark for effective device-memory bandwidth. Its first H20
 - Repeatability criterion for this pilot: headline medians within 3% (absolute difference divided by first median) and sample coefficient of variation at most 3% in each seven-repeat set.
 - External comparison: BabelStream CUDA revision e01b4a41c98c09c5dfba486efe09cf2e8cd138b8, FP32 COPY/TRIAD at 1 and 2 GiB per array, eight iterations, median of iterations 2–8, read-plus-write decimal GB/s. Retain unrounded raw durations from the reference driver. NVIDIA bandwidthTest revision 5f97d7d0dff880bc6567faa4c5e62e389a6d6999, device-to-device COPY, same byte count and read-plus-write convention; document any limitations of the reference timing or supported sizes. Agreement threshold is 5% relative to each comparable reference. Missing or incomparable conditions remain untested.
 - Publish sanitized packets, exclusions and validation outcomes whether they pass or fail. Keep physical UUIDs private. The larger proposed tool includes KV gather, pointer chasing, more GPUs and throttled-device validation. This pilot does not qualify a GPU Lottery endpoint.
+
+## H200 pilot result
+
+**Repeatability passed; external agreement failed.** On one 132-SM H200 with 60 MiB L2, the first 1 GiB-per-array sweep measured 4,184.9 GB/s effective TRIAD throughput and 3,833.1 GB/s effective COPY throughput. The two TRIAD medians differed by 0.089%. All 352 timed repeats passed a full-array device check.
+
+| 1 GiB per array | HBM Bench | BabelStream before / after | NVIDIA bandwidthTest |
+|---|---:|---:|---:|
+| COPY, decimal GB/s | 3,833.1 | 2,181.9 / 2,183.2 | 4,245.0 |
+| TRIAD, decimal GB/s | 4,184.9 | 2,900.3 / 2,901.0 | — |
+
+The pinned BabelStream CUDA backend executes its own kernels and records individual operations. HBM Bench times windows of vectorized kernel launches; bandwidthTest times device-to-device copies. These are plausible sources of disagreement. This experiment cannot assign the discrepancy to one cause. The pinned bandwidthTest accepts signed positive integer byte counts, so the 2 GiB case was unavailable. The harness records BabelStream iteration timings and adapts the legacy CUDA sample's device-selection check for CUDA 13. Neither reference's timed kernel was edited.
+
+**Validation verdict:** the 5% agreement requirement failed, including the 1 GiB device-copy comparison (−9.70%). The tool remains an experimental prototype. Its numbers cannot serve as a validated HBM ceiling or GPU Lottery endpoint. Throttled-device discrimination was untested.
+
+![Working-set sweep and duration dependence of H200 DRAM activity](results/h200.png)
+
+**Window length mattered for GPM availability.** At 1 GiB, effective COPY throughput stayed between 3,831 and 3,834 GB/s across the three first-sweep medians. Only one of seven headline-set GPM reads was valid in the ~18 ms window; all seven were valid at ~143 ms and ~1,148 ms. Those longer windows returned median DRAM bandwidth utilization of 78.98% and 79.50%. A missing reading is stored as null. Small working sets can be served by cache, so effective bandwidth there can exceed the HBM nameplate.
+
+## Reproduce or replay
+
+From a fresh Linux checkout on a single H200 with CUDA 13, NVML, CMake, Git, curl and Python 3 available, run `bash pilot.sh evidence`. The script fetches the pinned upstream references and expects fresh build directories. For zero-spend replay, run `python verify.py results/evidence` with Python assertions enabled or disabled. The verifier checks file inventory and hashes, all repeat groups and known-answer outcomes, then re-derives medians, variation and reference comparisons. To recreate the figure, install Matplotlib and run `python plot.py results/evidence results/h200.png`. [JSON packet](results/h200.json) · [Raw bundle](results/evidence/)
+
+The H200 allocation in US-NC-1 ran from 20:10:19 UTC until confirmed deletion by 20:14:06 UTC on 2026-12-02. Estimated compute was $0.33 at $5.29/hour. The bundle contains model, SM count, cache size, compiler/driver, binary and source digests, sampled clocks, power and temperature. This first pilot did not retain a per-device UUID alias, per-repeat ECC or throttle counters. The result describes this allocation only. The original copy-calibration context is available in [SENTINEL](https://github.com/manishklach/sentinel-telemetry/tree/v0.9.0/results/h200-decode-activity-2026-12-02).
