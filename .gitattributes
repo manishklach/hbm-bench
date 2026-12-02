@@ -6,3 +6,4 @@ results/copy-geometry/evidence/** -text
 results/copy-block-threads/evidence/** -text
 results/copy-profile/evidence/** -text
 results/pointer-chase/evidence/** -text
+results/page-local/evidence/** -text

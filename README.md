@@ -66,3 +66,5 @@ The [pointer-chase sweep](results/pointer-chase/) measures one dependent global 
 Median latency rose from **145.4 ns/load at 4 and 16 MiB** to **253.0 ns/load at 60 MiB** and **323.7 ns/load at 192 MiB**. Measured endpoints reported 1,980 MHz SM, 3,201 MHz memory and 29–30 °C HBM. [Technical blog and graph](docs/blog/h200-pointer-chase.md) · [Replay guide](docs/pointer-chase.md) · [Verified bundle](results/pointer-chase/evidence/)
 
 ![H200 dependent-load latency across 4–192 MiB, with the reported 60 MiB L2 capacity marked](docs/blog/h200-pointer-chase.png)
+
+[H200 page-local versus global random traversal](results/page-local/) reduced the 60 MiB median from 259.6 to 215.6 ns/load on the same allocation. Both curves began rising below 60 MiB.
