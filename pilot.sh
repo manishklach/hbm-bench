@@ -40,6 +40,8 @@ curl -fsSL "$base/Samples/1_Utilities/bandwidthTest/bandwidthTest.cu" -o sample/
 for header in helper_functions.h helper_image.h helper_cuda.h helper_string.h helper_timer.h exception.h; do
   curl -fsSL "$base/Common/$header" -o "sample/$header"
 done
+# CUDA 13 removed cudaDeviceProp.computeMode. Check device selection directly.
+sed -i 's/deviceProp.computeMode == cudaComputeModeProhibited/cudaSetDevice(currentDevice) != cudaSuccess/' sample/bandwidthTest.cu
 nvcc -O3 -arch=sm_90 -Isample sample/bandwidthTest.cu -o sample/bandwidthTest
 for rep in $(seq 1 8); do
   sample/bandwidthTest --dtod --mode=range --start=1073741824 --end=1073741824 --increment=1 > "$result/bandwidth-$rep.txt"
