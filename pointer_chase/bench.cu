@@ -24,8 +24,9 @@ __global__ void chase(const Node *nodes, unsigned index, unsigned loads, unsigne
 int main(int argc,char **argv) {
     bool paired=argc==2 && !strcmp(argv[1],"--page-local");
     bool sweep=argc==2 && !strcmp(argv[1],"--region-sweep");
-    bool interleave=argc==2 && !strcmp(argv[1],"--interleave");
-    const std::vector<unsigned> widths={64,1,4096,8,32768,2,256,0,16,1024,4,8192,32,512,128,2048,16384};
+    bool fine=argc==2 && !strcmp(argv[1],"--interleave-fine");
+    bool interleave=fine || (argc==2 && !strcmp(argv[1],"--interleave"));
+    const std::vector<unsigned> widths=fine?std::vector<unsigned>{12288,1,9216,15360,10240,16384,0,13312,8192,14336,11264}:std::vector<unsigned>{64,1,4096,8,32768,2,256,0,16,1024,4,8192,32,512,128,2048,16384};
     if(argc!=1 && !paired && !sweep && !interleave) return 2;
     cudaDeviceProp prop{};
     GPU(cudaGetDeviceProperties(&prop,0));
@@ -73,9 +74,10 @@ int main(int argc,char **argv) {
             if(interleave && k>1) {
                 std::vector<unsigned> striped(count);
                 for(unsigned base=0;base<count;base+=k*per_page) {
+                    unsigned group=std::min(k,(count-base)/per_page);
                     for(unsigned step=0;step<per_page;++step)
-                        for(unsigned lane=0;lane<k;++lane)
-                            striped[base+step*k+lane]=order[base+lane*per_page+step];
+                        for(unsigned lane=0;lane<group;++lane)
+                            striped[base+step*group+lane]=order[base+lane*per_page+step];
                 }
                 order.swap(striped);
             }
@@ -92,8 +94,8 @@ int main(int argc,char **argv) {
                 transitions+=(next/per_page!=order[i]/per_page);
             }
             GPU(cudaMemcpy(nodes,host.data(),count*sizeof(Node),cudaMemcpyHostToDevice));
-            for(unsigned rep=0;rep<=5;++rep) {
-                unsigned offset=count/7*rep;
+            for(unsigned rep=0;rep<=(fine?12:5);++rep) {
+                unsigned offset=count/(fine?14:7)*rep;
                 unsigned expected=order[(offset+count-1)%count];
                 if(interleave) printf("{\"pattern\":\"%s\",\"k\":%u,\"page_bytes\":4096,\"cycle_page_crossings\":%u,\"reuse_matches\":%u,",k?"interleave":"random",k,transitions,reuse_matches);
                 else if(paired || sweep) printf("{\"pattern\":\"%s\",\"page_bytes\":%u,\"cycle_page_crossings\":%u,",sweep?labels[mode]:(local?"page-local":"random"),region_bytes[mode],transitions);

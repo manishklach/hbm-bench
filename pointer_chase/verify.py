@@ -10,14 +10,15 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--page-local", action="store_true", help="replay both locality arms")
 parser.add_argument("--region-sweep", action="store_true")
 parser.add_argument("--interleave", action="store_true")
+parser.add_argument("--interleave-fine", action="store_true")
 args = parser.parse_args()
 paired = args.page_local
 sweep = args.region_sweep
 trial = "page-local" if paired else "pointer-chase"
 if sweep:
     trial = "region-sweep"
-if args.interleave:
-    trial = "interleave"
+if args.interleave or args.interleave_fine:
+    trial = "interleave-fine" if args.interleave_fine else "interleave"
 folder = Path(__file__).resolve().parents[1] / "results" / trial / "evidence"
 expected = {"revision.txt", "compiler.txt", "device.csv", "chase.sass", "windows.ndjson"}
 lines = (folder / "SHA256SUMS").read_text().splitlines()
@@ -31,14 +32,18 @@ assert "LDG" in (folder / "chase.sass").read_text()
 device, *rows = map(json.loads, (folder / "windows.ndjson").read_text().splitlines())
 assert device == {"gpu": "NVIDIA H200", "l2_bytes": 60 * 2**20, "node_bytes": 32}
 sizes = [4,16,32,48,56,60,64,72,96,128,192]
-if args.interleave:
+if args.interleave or args.interleave_fine:
     sizes = [128]
     for r in rows:
         k = r["k"]
         assert r["page_bytes"] == 4096 and r["pattern"] == ("interleave" if k else "random")
         count = 128 * 32768
         if k:
-            assert r["reuse_matches"] == count - count//128
+            full, tail = divmod(count//128, k)
+            matches = full*k*127
+            if tail and k%tail == 0:
+                matches += max(0, tail*128-k)
+            assert r["reuse_matches"] == matches
             assert r["cycle_page_crossings"] == (count if k>1 else count//128)
         else:
             assert r["cycle_page_crossings"] > 0.99*count
@@ -51,11 +56,13 @@ for i,size in enumerate(sizes):
     if sweep:
         labels = ["random","4KiB","64KiB","2MiB"]
         arms = [labels[(i+j)%4] for j in range(4)]
-    if args.interleave:
+    if args.interleave or args.interleave_fine:
         arms = "64 1 4096 8 32768 2 256 random 16 1024 4 8192 32 512 128 2048 16384".split()
+    if args.interleave_fine:
+        arms = "12288 1 9216 15360 10240 16384 random 13312 8192 14336 11264".split()
     groups.extend((size,arm) for arm in arms)
 assert [(r["mib"],r.get("pattern","random"),r["rep"]) for r in rows] == [
-    (size,arm,rep) for size,arm in groups for rep in range(6)]
+    (size,arm,rep) for size,arm in groups for rep in range(13 if args.interleave_fine else 6)]
 print("| MiB | Pattern | Median ns/load | Min-max ns/load | SM MHz | Memory MHz | HBM C |")
 print("|---:|---|---:|---:|---:|---:|---:|")
 for size,arm in groups:
