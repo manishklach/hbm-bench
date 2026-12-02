@@ -8,8 +8,13 @@ from statistics import median
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--page-local", action="store_true", help="replay both locality arms")
-paired = parser.parse_args().page_local
+parser.add_argument("--region-sweep", action="store_true")
+args = parser.parse_args()
+paired = args.page_local
+sweep = args.region_sweep
 trial = "page-local" if paired else "pointer-chase"
+if sweep:
+    trial = "region-sweep"
 folder = Path(__file__).resolve().parents[1] / "results" / trial / "evidence"
 expected = {"revision.txt", "compiler.txt", "device.csv", "chase.sass", "windows.ndjson"}
 lines = (folder / "SHA256SUMS").read_text().splitlines()
@@ -28,6 +33,9 @@ for i,size in enumerate(sizes):
     arms = ["random"]
     if paired:
         arms = ["random","page-local"] if i%2==0 else ["page-local","random"]
+    if sweep:
+        labels = ["random","4KiB","64KiB","2MiB"]
+        arms = [labels[(i+j)%4] for j in range(4)]
     groups.extend((size,arm) for arm in arms)
 assert [(r["mib"],r.get("pattern","random"),r["rep"]) for r in rows] == [
     (size,arm,rep) for size,arm in groups for rep in range(6)]
@@ -38,11 +46,12 @@ for size,arm in groups:
     sensors = {k: [] for k in ("sm_mhz","mem_mhz","hbm_c")}
     for r in (r for r in rows if r["mib"] == size and r.get("pattern","random")==arm):
         count = size * 2**20 // 32
-        if paired:
-            assert r["page_bytes"] == 4096
+        if paired or sweep:
+            region = {"64KiB":65536,"2MiB":2097152}.get(arm,4096)
+            assert r["page_bytes"] == region
             crossings = r["cycle_page_crossings"]
-            if arm=="page-local":
-                assert crossings == count//128
+            if arm!="random":
+                assert crossings == count*32//region
             else:
                 assert 0.99*count < crossings <= count
         assert r["loads"] == count-1 and 0 <= r["actual"] == r["expected"] < count

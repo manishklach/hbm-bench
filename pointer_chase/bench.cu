@@ -23,7 +23,8 @@ __global__ void chase(const Node *nodes, unsigned index, unsigned loads, unsigne
 
 int main(int argc,char **argv) {
     bool paired=argc==2 && !strcmp(argv[1],"--page-local");
-    if(argc!=1 && !paired) return 2;
+    bool sweep=argc==2 && !strcmp(argv[1],"--region-sweep");
+    if(argc!=1 && !paired && !sweep) return 2;
     cudaDeviceProp prop{};
     GPU(cudaGetDeviceProperties(&prop,0));
     printf("{\"gpu\":\"%s\",\"l2_bytes\":%d,\"node_bytes\":32}\n",prop.name,prop.l2CacheSize);
@@ -37,14 +38,22 @@ int main(int argc,char **argv) {
     for(unsigned mib : {4,16,32,48,56,60,64,72,96,128,192}) {
         unsigned count=mib*32768;
         Node *nodes;
-        GPU(cudaMalloc(&nodes,count*sizeof(Node)));
+        Node *allocation;
+        constexpr uintptr_t alignment=2u<<20;
+        GPU(cudaMalloc(&allocation,count*sizeof(Node)+(sweep?alignment-1:0)));
+        nodes=allocation;
+        if(sweep) nodes=reinterpret_cast<Node*>((reinterpret_cast<uintptr_t>(allocation)+alignment-1)&~(alignment-1));
         if(paired && reinterpret_cast<uintptr_t>(nodes)%4096) return 4;
-        for(unsigned arm=0; arm<(paired?2u:1u); ++arm) {
-            bool local=paired && ((arm+size_index)%2==1);
+        unsigned arms=sweep?4:(paired?2:1);
+        for(unsigned arm=0; arm<arms; ++arm) {
+            unsigned mode=(arm+size_index)%arms;
+            unsigned region_bytes[]={4096,4096,65536,2097152};
+            const char *labels[]={"random","4KiB","64KiB","2MiB"};
+            bool local=mode!=0;
             std::vector<unsigned> order(count);
             std::iota(order.begin(),order.end(),0u);
             std::mt19937 rng(4200+mib);
-            constexpr unsigned per_page=4096/sizeof(Node);
+            unsigned per_page=region_bytes[mode]/sizeof(Node);
             if(local) {
                 std::vector<unsigned> pages(count/per_page);
                 std::iota(pages.begin(),pages.end(),0u);
@@ -68,7 +77,7 @@ int main(int argc,char **argv) {
             for(unsigned rep=0;rep<=5;++rep) {
                 unsigned offset=count/7*rep;
                 unsigned expected=order[(offset+count-1)%count];
-                if(paired) printf("{\"pattern\":\"%s\",\"page_bytes\":4096,\"cycle_page_crossings\":%u,",local?"page-local":"random",transitions);
+                if(paired || sweep) printf("{\"pattern\":\"%s\",\"page_bytes\":%u,\"cycle_page_crossings\":%u,",sweep?labels[mode]:(local?"page-local":"random"),region_bytes[mode],transitions);
                 else putchar('{');
                 printf("\"mib\":%u,\"rep\":%u,\"loads\":%u,\"before\":",mib,rep,count-1);
                 sensor_read(stdout,dev);
@@ -84,7 +93,7 @@ int main(int argc,char **argv) {
             }
         }
         ++size_index;
-        GPU(cudaFree(nodes));
+        GPU(cudaFree(allocation));
     }
     GPU(cudaFree(result)); GPU(cudaEventDestroy(start)); GPU(cudaEventDestroy(end)); nvmlShutdown();
 }
