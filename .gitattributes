@@ -3,3 +3,4 @@ results/evidence/** -text
 results/thermal/evidence/** -text
 results/copy-control/evidence/** -text
 results/copy-geometry/evidence/** -text
+results/copy-block-threads/evidence/** -text
