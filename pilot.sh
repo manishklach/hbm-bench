@@ -37,7 +37,7 @@ reference after
 base=https://raw.githubusercontent.com/NVIDIA/cuda-samples/5f97d7d0dff880bc6567faa4c5e62e389a6d6999
 mkdir -p sample
 curl -fsSL "$base/Samples/1_Utilities/bandwidthTest/bandwidthTest.cu" -o sample/bandwidthTest.cu
-for header in helper_cuda.h helper_string.h helper_timer.h exception.h; do
+for header in helper_functions.h helper_image.h helper_cuda.h helper_string.h helper_timer.h exception.h; do
   curl -fsSL "$base/Common/$header" -o "sample/$header"
 done
 nvcc -O3 -arch=sm_90 -Isample sample/bandwidthTest.cu -o sample/bandwidthTest
