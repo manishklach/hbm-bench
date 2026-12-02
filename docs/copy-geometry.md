@@ -1,0 +1,12 @@
+# Replaying the H200 COPY width and grid experiment
+
+From the repository root, use Python 3 to derive all twelve summaries. The graph command additionally requires Matplotlib.
+
+~~~sh
+python copy_geometry/verify.py results/copy-geometry/evidence
+python copy_geometry/plot.py
+~~~
+
+The verifier checks the inventory against SHA-256, both compiled access widths, launch geometry, execution order, repeat coverage and output-check flags. Compare its JSON output with the published packet. Each row gives repeat 1, then the median and range of repeats 2–8. For the width effect at a fixed grid and copy count, divide the float4 median by the scalar median and subtract one. At 32 copies the gains are 80.5% and 34.1% for the compact and larger grids respectively. For the geometry effect, hold width fixed and compare the two grids in the same direction.
+
+The plots are written to `docs/blog/h200-copy-grids.png` and `docs/blog/h200-copy-width-gain.png`. A fresh hardware acquisition uses `bash copy_geometry/run.sh evidence` on a single H200 with CUDA. [Technical blog](blog/width-and-grid.md) · [Raw evidence](../results/copy-geometry/evidence/) · [Verified packet](../results/copy-geometry/packet.json)
