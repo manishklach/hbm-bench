@@ -78,3 +78,5 @@ At 192 MiB the paired curves reached 335.6 ns/load for fully random access and 2
 The first clear gap appeared at 32 MiB. At the 60 MiB L2 marker, the local orders saved 40.1–41.6 ns/load. From 96 through 192 MiB all three local curves stayed near 240–241 ns/load as fully random latency continued rising. [Technical analysis](docs/blog/h200-pointer-chase.md#how-large-does-a-locality-region-need-to-be) · [Replay guide](docs/pointer-chase.md#four-order-region-sweep) · [Verified bundle](results/region-sweep/evidence/)
 
 ![H200 random, 4 KiB, 64 KiB and 2 MiB locality latency curves and their gaps at each footprint](docs/blog/h200-locality-regions.png)
+
+[Fixed-footprint interleaving](results/interleave/) holds 128 MiB constant. Latency rises from 240.4 ns/load with one region to 316.7 with 32,768 regions in rotation, versus 315.8 for fully random access.
