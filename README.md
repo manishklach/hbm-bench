@@ -1,0 +1,13 @@
+# HBM Bench
+
+A standalone CUDA benchmark for effective device-memory bandwidth. Its first H200 pilot measures COPY and TRIAD across working-set sizes and compares known payload throughput with NVML GPU Performance Monitoring (GPM) over different timing windows.
+
+## Frozen pilot protocol
+
+- One Runpod H200 SXM. FP32 arrays, each 8, 16, 32, 64, 128, 256, 512, 1024, 2048 or 4096 MiB. COPY reads one array and writes one; TRIAD reads two and writes one. Size always means bytes **per array**. Compare the total active footprint with the measured L2 capacity.
+- One 16-byte vector per element of the grid-stride loop, 256 threads per block, four blocks per SM. One untimed launch before each condition. Eight timed repeats, reporting repeat 1 separately and the median of repeats 2–8. Check every destination element after every repeat against an index-dependent expected value; poison the output before timing.
+- Two full sweeps. Use 32 launches per window. At 1 GiB per array also test 256 and 2048 launches in the first sweep. Record actual CUDA-event time, wall time and iteration count. GPM intervals bracket event timing and synchronization. Headline is 1 GiB TRIAD, with COPY beside it.
+- Effective decimal GB/s = algorithmic read-plus-write bytes divided by CUDA-event seconds and 1e9. It includes cache-served bytes. GPM metric 10 measures percentage of theoretical DRAM bandwidth used. Scaling by the H200 SXM nameplate (4,800 decimal GB/s) gives a combined-direction estimate. Direct hardware byte counts are a separate, optional observation.
+- Repeatability criterion for this pilot: headline medians within 3% (absolute difference divided by first median) and sample coefficient of variation at most 3% in each seven-repeat set.
+- External comparison: BabelStream CUDA revision e01b4a41c98c09c5dfba486efe09cf2e8cd138b8, FP32 COPY/TRIAD at 1 and 2 GiB per array, eight iterations, median of iterations 2–8, read-plus-write decimal GB/s. Retain unrounded raw durations from the reference driver. NVIDIA bandwidthTest revision 5f97d7d0dff880bc6567faa4c5e62e389a6d6999, device-to-device COPY, same byte count and read-plus-write convention; document any limitations of the reference timing or supported sizes. Agreement threshold is 5% relative to each comparable reference. Missing or incomparable conditions remain untested.
+- Publish sanitized packets, exclusions and validation outcomes whether they pass or fail. Keep physical UUIDs private. The larger proposed tool includes KV gather, pointer chasing, more GPUs and throttled-device validation. This pilot does not qualify a GPU Lottery endpoint.
