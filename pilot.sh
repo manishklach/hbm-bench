@@ -7,7 +7,7 @@ test "$(nvidia-smi --query-gpu=name --format=csv,noheader)" = "NVIDIA H200"
 nvidia-smi --query-gpu=name,driver_version,memory.total,clocks.max.memory --format=csv > "$result/device.csv"
 nvcc --version > "$result/compiler.txt"
 nvcc -O3 -std=c++17 -arch=sm_90 hbm_bench.cu -L/usr/local/cuda/lib64/stubs -lnvidia-ml -o hbm-bench
-sha256sum hbm-bench hbm_bench.cu > "$result/build.txt"
+sha256sum hbm-bench hbm_bench.cu memory_telemetry.h > "$result/build.txt"
 git clone -q https://github.com/UoB-HPC/BabelStream.git babel
 git -C babel checkout -q e01b4a41c98c09c5dfba486efe09cf2e8cd138b8
 python3 - <<'PY'
@@ -30,7 +30,7 @@ reference before
 nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,power.draw,power.limit,temperature.gpu --format=csv -lms 100 > "$result/telemetry.csv" &
 sampler=$!
 trap 'kill "$sampler" 2>/dev/null || true' EXIT
-./hbm-bench > "$result/repeats.ndjson"
+HBM_TELEMETRY_DIR="$result" ./hbm-bench > "$result/repeats.ndjson"
 kill "$sampler"; wait "$sampler" || true
 trap - EXIT
 reference after

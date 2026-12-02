@@ -75,6 +75,8 @@ struct Gpm {
     }
 };
 
+#include "memory_telemetry.h"
+
 int main() {
     int count; CUDA(cudaGetDeviceCount(&count)); if(count!=1) return 2;
     cudaDeviceProp p{}; CUDA(cudaGetDeviceProperties(&p,0));
@@ -82,9 +84,12 @@ int main() {
     printf("{\"kind\":\"device\",\"model\":\"%s\",\"sm_count\":%d,\"l2_bytes\":%d}\n",
            p.name,p.multiProcessorCount,p.l2CacheSize);
     Gpm gpm;
+    MemoryTelemetry telemetry(gpm.dev,getenv("HBM_TELEMETRY_DIR"),p);
     cudaEvent_t start,end; CUDA(cudaEventCreate(&start)); CUDA(cudaEventCreate(&end));
     unsigned *bad; CUDA(cudaMalloc(&bad,sizeof(unsigned)));
-    for(int sweep=1;sweep<=2;sweep++) for(int mib=8;mib<=4096;mib*=2) {
+    for(int sweep=1;sweep<=2;sweep++) {
+      telemetry.health(sweep,"before");
+      for(int mib=8;mib<=4096;mib*=2) {
         size_t bytes=size_t(mib)<<20;
         if(3*bytes>p.totalGlobalMem*0.8) {fprintf(stderr,"insufficient device memory\n");return 2;}
         float4 *a,*b,*out;
@@ -99,25 +104,40 @@ int main() {
                 launch();
                 for(int rep=1;rep<=8;rep++) {
                     CUDA(cudaMemset(out,0xff,bytes)); CUDA(cudaDeviceSynchronize());
+                    FILE *detail=telemetry.samples?stdout:nullptr;
+                    if(detail) {
+                        printf("{\"kind\":\"repeat\",\"before\":");
+                        sensor_read(detail,gpm.dev);
+                    }
                     bool ready=gpm.take(0);
                     auto t0=std::chrono::steady_clock::now();
                     CUDA(cudaEventRecord(start));
                     for(int j=0;j<loops;j++) launch();
                     CUDA(cudaEventRecord(end)); CUDA(cudaEventSynchronize(end));
                     double wall=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t0).count();
+                    auto t1=std::chrono::steady_clock::now();
                     double bw=ready && gpm.take(1)?gpm.bandwidth():NAN;
+                    if(detail) {
+                        printf(",\"start_us\":%lld,\"end_us\":%lld,\"after\":",
+                            (long long)std::chrono::duration_cast<std::chrono::microseconds>(t0.time_since_epoch()).count(),
+                            (long long)std::chrono::duration_cast<std::chrono::microseconds>(t1.time_since_epoch()).count());
+                        sensor_read(detail,gpm.dev);
+                        fputc(',',detail);
+                    } else fputs("{\"kind\":\"repeat\",",stdout);
                     float ms; CUDA(cudaEventElapsedTime(&ms,start,end));
                     CUDA(cudaMemset(bad,0,sizeof(unsigned)));
                     validate<<<grid,256>>>((float*)out,bytes/4,triad,bad);
                     unsigned mismatch; CUDA(cudaMemcpy(&mismatch,bad,sizeof(unsigned),cudaMemcpyDeviceToHost));
                     char value[48]="null"; if(std::isfinite(bw) && bw>=0 && bw<=100) snprintf(value,sizeof(value),"%.8f",bw);
-                    printf("{\"kind\":\"repeat\",\"sweep\":%d,\"pattern\":\"%s\",\"array_mib\":%d,\"launches\":%d,\"repeat\":%d,\"event_ms\":%.9g,\"wall_ms\":%.9g,\"gpm_dram_pct\":%s,\"correct\":%s}\n",
+                    printf("\"sweep\":%d,\"pattern\":\"%s\",\"array_mib\":%d,\"launches\":%d,\"repeat\":%d,\"event_ms\":%.9g,\"wall_ms\":%.9g,\"gpm_dram_pct\":%s,\"correct\":%s}\n",
                            sweep,triad?"TRIAD":"COPY",mib,loops,rep,ms,wall,value,mismatch?"false":"true");
                     fflush(stdout); if(mismatch) return 3;
                 }
             }
         }
         CUDA(cudaFree(a)); CUDA(cudaFree(b)); CUDA(cudaFree(out));
+    }
+      telemetry.health(sweep,"after");
     }
     CUDA(cudaFree(bad)); CUDA(cudaEventDestroy(start)); CUDA(cudaEventDestroy(end));
 }
