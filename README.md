@@ -48,3 +48,5 @@ Run `python thermal.py results/thermal/evidence` to check the raw inventory, ben
 ## Matched COPY reference experiment
 
 At 32 one-GiB copies per window, the HBM Bench and BabelStream harnesses agreed within 0.2% for each shared kernel. Switching from the scalar kernel and its launch geometry to the vector kernel and its geometry raised measured throughput from about 2,185 to 3,832 effective GB/s. The CUDA D2D path reached about 4,245 GB/s, closely reproducing NVIDIA bandwidthTest. At the sample's native 100 copies, the event-timed D2D API and bandwidthTest measured 4,244.7 and 4,244.8 GB/s respectively. [Technical blog](docs/blog/one-h200-two-timers.md) · [Graph at 1, 32 and 100 copies](results/copy-control/throughput.png) · [Replay guide](docs/matched-copy.md) · [Verified bundle](results/copy-control/evidence/)
+
+On a fresh H200, crossing both access widths with both exact grid configurations showed that float4 increased effective COPY bandwidth by 80.5% on the compact grid and 34.1% on the larger grid at 32 copies per window. [Width × geometry results and verified packet](results/copy-geometry/README.md)
