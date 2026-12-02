@@ -49,6 +49,8 @@ def thermal(folder):
         require(previous <= r["before"]["read_start_us"] and r["before"]["read_end_us"]<=a<b
                 <=r["after"]["read_start_us"],"repeat chronology")
         require(health[s][0]["mono_us"]<=a and b<=health[s][1]["mono_us"],"health chronology")
+        require(r["before"]["read_start_us"] <= r["before"]["read_end_us"] and
+                r["after"]["read_start_us"] <= r["after"]["read_end_us"], "sensor boundaries")
         previous=r["after"]["read_end_us"]
         inside=[v for v in samples if a<=v["read_start_us"]<=v["read_end_us"]<=b]
         obs=[r["before"],*inside,r["after"]]
@@ -61,9 +63,13 @@ def thermal(folder):
                   if v["hbm_driver_timestamp_us"]>0 and value(v,"hbm_c") is not None}
         temps=[value(v,"hbm_c") for v in inside if value(v,"hbm_c") is not None]
         temp=median(temps) if temps else None
+        gpu=[value(v,"gpu_c") for v in inside if value(v,"gpu_c") is not None]
+        sm=[v for v in values["sm_mhz"] if v is not None]
         summary.append(dict(sweep=s,pattern=r["pattern"],array_mib=r["array_mib"],launches=r["launches"],
             repeat=r["repeat"],polls_inside=len(inside),distinct_hbm_driver_timestamps=len(distinct),
-            fixed_mem_mhz=fixed,median_polled_hbm_c=temp,effective_gbs=rate))
+            fixed_mem_mhz=fixed,median_polled_hbm_c=temp,
+            median_polled_gpu_c=median(gpu) if gpu else None,
+            sm_clock_range_mhz=[min(sm),max(sm)] if sm else None,effective_gbs=rate))
         if fixed and temp is not None and r["repeat"]>1 and r["array_mib"]==1024:
             groups[r["pattern"],r["launches"],fixed,temp].append(rate)
     strata=[dict(pattern=p,launches=n,mem_mhz=c,hbm_c=t,repeats=len(v),median_gbs=median(v))

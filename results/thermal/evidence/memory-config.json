@@ -1,0 +1,1 @@
+{"model":"NVIDIA H200","cuda_global_bytes":150111977472,"l2_bytes":62914560,"nvml_total_bytes":{"status":0,"value":150754820096},"reserved_bytes":{"status":0,"value":642842624},"bus_bits":{"status":0,"value":6016},"max_mem_mhz":{"status":0,"value":3201}}

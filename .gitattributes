@@ -1,2 +1,3 @@
 results/evidence/** -text
 *.sh text eol=lf
+results/thermal/evidence/** -text
