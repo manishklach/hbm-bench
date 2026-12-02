@@ -24,7 +24,9 @@ __global__ void chase(const Node *nodes, unsigned index, unsigned loads, unsigne
 int main(int argc,char **argv) {
     bool paired=argc==2 && !strcmp(argv[1],"--page-local");
     bool sweep=argc==2 && !strcmp(argv[1],"--region-sweep");
-    if(argc!=1 && !paired && !sweep) return 2;
+    bool interleave=argc==2 && !strcmp(argv[1],"--interleave");
+    const std::vector<unsigned> widths={64,1,4096,8,32768,2,256,0,16,1024,4,8192,32,512,128,2048,16384};
+    if(argc!=1 && !paired && !sweep && !interleave) return 2;
     cudaDeviceProp prop{};
     GPU(cudaGetDeviceProperties(&prop,0));
     printf("{\"gpu\":\"%s\",\"l2_bytes\":%d,\"node_bytes\":32}\n",prop.name,prop.l2CacheSize);
@@ -36,17 +38,19 @@ int main(int argc,char **argv) {
     GPU(cudaMalloc(&result,sizeof(unsigned)));
     unsigned size_index=0;
     for(unsigned mib : {4,16,32,48,56,60,64,72,96,128,192}) {
+        if(interleave && mib!=128) continue;
         unsigned count=mib*32768;
         Node *nodes;
         Node *allocation;
         constexpr uintptr_t alignment=2u<<20;
-        GPU(cudaMalloc(&allocation,count*sizeof(Node)+(sweep?alignment-1:0)));
+        GPU(cudaMalloc(&allocation,count*sizeof(Node)+((sweep||interleave)?alignment-1:0)));
         nodes=allocation;
-        if(sweep) nodes=reinterpret_cast<Node*>((reinterpret_cast<uintptr_t>(allocation)+alignment-1)&~(alignment-1));
+        if(sweep || interleave) nodes=reinterpret_cast<Node*>((reinterpret_cast<uintptr_t>(allocation)+alignment-1)&~(alignment-1));
         if(paired && reinterpret_cast<uintptr_t>(nodes)%4096) return 4;
-        unsigned arms=sweep?4:(paired?2:1);
+        unsigned arms=interleave?widths.size():sweep?4:(paired?2:1);
         for(unsigned arm=0; arm<arms; ++arm) {
-            unsigned mode=(arm+size_index)%arms;
+            unsigned k=interleave?widths[arm]:0;
+            unsigned mode=interleave?(k>0):(arm+size_index)%arms;
             unsigned region_bytes[]={4096,4096,65536,2097152};
             const char *labels[]={"random","4KiB","64KiB","2MiB"};
             bool local=mode!=0;
@@ -66,6 +70,20 @@ int main(int argc,char **argv) {
             } else {
                 std::shuffle(order.begin(),order.end(),rng);
             }
+            if(interleave && k>1) {
+                std::vector<unsigned> striped(count);
+                for(unsigned base=0;base<count;base+=k*per_page) {
+                    for(unsigned step=0;step<per_page;++step)
+                        for(unsigned lane=0;lane<k;++lane)
+                            striped[base+step*k+lane]=order[base+lane*per_page+step];
+                }
+                order.swap(striped);
+            }
+            unsigned reuse_matches=0;
+            if(interleave && k) {
+                for(unsigned i=k;i<count;++i)
+                    reuse_matches+=(order[i]/per_page==order[i-k]/per_page);
+            }
             std::vector<Node> host(count);
             unsigned transitions=0;
             for(unsigned i=0;i<count;++i) {
@@ -77,7 +95,8 @@ int main(int argc,char **argv) {
             for(unsigned rep=0;rep<=5;++rep) {
                 unsigned offset=count/7*rep;
                 unsigned expected=order[(offset+count-1)%count];
-                if(paired || sweep) printf("{\"pattern\":\"%s\",\"page_bytes\":%u,\"cycle_page_crossings\":%u,",sweep?labels[mode]:(local?"page-local":"random"),region_bytes[mode],transitions);
+                if(interleave) printf("{\"pattern\":\"%s\",\"k\":%u,\"page_bytes\":4096,\"cycle_page_crossings\":%u,\"reuse_matches\":%u,",k?"interleave":"random",k,transitions,reuse_matches);
+                else if(paired || sweep) printf("{\"pattern\":\"%s\",\"page_bytes\":%u,\"cycle_page_crossings\":%u,",sweep?labels[mode]:(local?"page-local":"random"),region_bytes[mode],transitions);
                 else putchar('{');
                 printf("\"mib\":%u,\"rep\":%u,\"loads\":%u,\"before\":",mib,rep,count-1);
                 sensor_read(stdout,dev);
