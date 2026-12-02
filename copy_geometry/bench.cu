@@ -11,6 +11,10 @@ __global__ void width_copy(const T *__restrict__ src,T *__restrict__ dst,size_t 
 
 int main(int argc,char **argv) {
     bool crossed=argc==2 && !strcmp(argv[1],"--cross-blocks");
+    bool profile=argc==3 && !strcmp(argv[1],"--profile-cell");
+    int selected=profile?atoi(argv[2]):-1;
+    if(profile && (selected<0 || selected>7)) return 2;
+    crossed=crossed||profile;
     if(argc!=1 && !crossed) return 2;
     int cells=crossed?8:4;
     int count; CUDA(cudaGetDeviceCount(&count));
@@ -30,9 +34,11 @@ int main(int argc,char **argv) {
     if(crossed && small!=528) return 2;
     printf("{\"cells\":%d,\"model\":\"%s\",\"sm_count\":%d,\"array_bytes\":%zu}\n",cells,prop.name,prop.multiProcessorCount,bytes);
     for(int copies : {1,32,100}) {
-        for(int rep=0;rep<=8;rep++) {
+        if(profile && copies!=32) continue;
+        for(int rep=0;rep<=(profile?1:8);rep++) {
             for(int slot=0;slot<cells;slot++) {
                 int cell=(slot+rep)%cells;
+                if(profile && cell!=selected) continue;
                 int threads=(cell/2)%2?1024:256;
                 int blocks=cell>=cells/2?int(n/1024):small;
                 bool wide=cell%2;
