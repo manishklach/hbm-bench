@@ -15,3 +15,17 @@ The host times each kernel with CUDA events and checks its final index against t
 ## What the slope tells us
 
 From 48 to 72 MiB the median rose from 231.6 to 284.4 ns/load while both clock readings and the 29 °C HBM reading stayed the same at the measured endpoints. The reported L2 capacity is a reference point for interpreting that slope. We have no cache-hit, address-translation or DRAM-command counters for these traversals, and endpoint snapshots cannot resolve brief clock changes. The data establish the latency curve for this access pattern on one allocation. Inferring CAS latency or a cache-miss penalty from the two ends of the curve would require additional measurements. [Replay guide](../pointer-chase.md)
+
+## Random versus page-local traversal
+
+On a second allocation, both orders measured 145.2 ns/load at 16 MiB. At 48 MiB the global shuffle took 236.5 ns/load and the page-local shuffle took 206.7. The gap therefore opened well below the reported L2 capacity. At 60 MiB the gap reached 44.0 ns/load. From 96 to 192 MiB the local curve stayed between 246.8 and 246.9 ns/load while the global curve climbed from 316.3 to 335.6.
+
+![Two same-allocation latency curves from 4 to 192 MiB with the reported 60 MiB L2 capacity marked](h200-page-local.png)
+
+Each point is the median of five measured traversals after one warm-up. Error bars span the measured range and are mostly smaller than the markers. Both curves come from the paired run. At each size both orders reused the same aligned device buffer, node size and kernel. The runner alternated which order went first across sizes. All measured endpoint readings were 1,980 MHz SM, 3,201 MHz memory and 33 °C HBM. [All 22 medians and repeat ranges](../../results/page-local/)
+
+### What changed for address translation?
+
+The fully shuffled cycle crossed a 4 KiB region boundary on more than 99% of links. The local cycle shuffled the regions and visited their 128 nodes in random order before moving on, crossing a boundary once per 128 links. Both cycles covered the same footprint. Keeping successive requests close gives the translation lookaside buffer (TLB) an opportunity to reuse a cached address translation.
+
+That mechanism is consistent with the widening gap, but 4 KiB is our grouping choice. The GPU mapping page size, TLB misses and page walks were unobserved. Grouping also changes how soon nearby cache sectors and DRAM addresses are revisited. The 44.0 ns/load difference at 60 MiB measures the combined effect of reordering. Even with local ordering, latency had already risen from 145.2 to 206.7 ns/load between 16 and 48 MiB. Neither the nominal L2 capacity nor the region crossing count alone explains the curve. [Verified paired bundle](../../results/page-local/evidence/) · [Replay guide](../pointer-chase.md#paired-locality-sweep)

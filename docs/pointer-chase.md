@@ -10,3 +10,14 @@ python pointer_chase/plot.py
 The verifier checks the SHA-256 inventory, device identity, 60 MiB L2 field, 32-byte nodes, all 66 expected size/repeat pairs, load counts, final indices and successful sensor reads. For each measured traversal compute `1,000,000 × event_ms / loads`, discard repeat 0 (warm-up), then take the median and range within the working-set size. Sensor ranges include the readings before and after repeats 1–5. The plotter reruns verification and writes the figure to `docs/blog/h200-pointer-chase.png`.
 
 To collect a new sweep on an H200 with CUDA and NVML available, run `bash pointer_chase/run.sh` from the repository root in a checkout without an existing evidence directory. The archived experiment used ascending sizes and one seeded cycle per size. Its repeat ranges describe variation within that cycle and allocation. [Technical blog and figure](blog/h200-pointer-chase.md) · [Verified evidence](../results/pointer-chase/evidence/) · [Results table](../results/pointer-chase/)
+
+## Paired locality sweep
+
+Run the paired verifier and figure generator from the repository root.
+
+~~~sh
+python pointer_chase/verify.py --page-local
+python pointer_chase/plot_page_local.py
+~~~
+
+The verifier checks both traversal endpoints and order for all 132 windows, the SHA-256 inventory, and the region-crossing counts for each complete cycle. It recomputes ns/load from CUDA-event milliseconds and load counts. The plotter renders the median and range of repeats 1–5 for each pattern and size, and reads the L2 marker from the device record. A new acquisition uses `bash pointer_chase/run.sh --page-local` in a clean checkout with no existing evidence directory. [Technical analysis and figure](blog/h200-pointer-chase.md#random-versus-page-local-traversal) · [Verified paired bundle](../results/page-local/evidence/)

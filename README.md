@@ -68,3 +68,7 @@ Median latency rose from **145.4 ns/load at 4 and 16 MiB** to **253.0 ns/load at
 ![H200 dependent-load latency across 4–192 MiB, with the reported 60 MiB L2 capacity marked](docs/blog/h200-pointer-chase.png)
 
 [H200 page-local versus global random traversal](results/page-local/) reduced the 60 MiB median from 259.6 to 215.6 ns/load on the same allocation. Both curves began rising below 60 MiB.
+
+At 192 MiB the paired curves reached 335.6 ns/load for fully random access and 246.9 ns/load for 4 KiB-local access. Grouping may improve translation reuse alongside cache and DRAM locality. This run measured the combined access-order effect. [Technical analysis](docs/blog/h200-pointer-chase.md#random-versus-page-local-traversal) · [Replay guide](docs/pointer-chase.md#paired-locality-sweep) · [Verified paired bundle](results/page-local/evidence/)
+
+![Random and page-local H200 dependent-load latency with the 60 MiB L2 boundary marked](docs/blog/h200-page-local.png)
