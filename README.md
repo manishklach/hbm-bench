@@ -80,3 +80,8 @@ The first clear gap appeared at 32 MiB. At the 60 MiB L2 marker, the local order
 ![H200 random, 4 KiB, 64 KiB and 2 MiB locality latency curves and their gaps at each footprint](docs/blog/h200-locality-regions.png)
 
 [Fixed-footprint interleaving](results/interleave/) holds 128 MiB constant. Latency rises from 240.4 ns/load with one region to 316.7 with 32,768 regions in rotation, versus 315.8 for fully random access.
+
+The largest increase between adjacent doublings was **34.1 ns/load**, from 259.0 at 8,192 regions to 293.1 at 16,384. Both configurations cross a 4 KiB boundary on every link. Doubling the number of loads between successive visits to a region changes opportunities for translation and cache reuse. [Technical analysis](docs/blog/h200-pointer-chase.md#interleaving-regions-at-a-fixed-128-mib) · [Replay guide](docs/pointer-chase.md#fixed-footprint-interleave-sweep) · [Verified bundle](results/interleave/evidence/)
+
+![H200 median ns/load at fixed 128 MiB versus region count, with region-local and fully random baselines](docs/blog/h200-interleave.png)
+

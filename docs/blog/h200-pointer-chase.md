@@ -45,3 +45,19 @@ Beyond 96 MiB the widening has a different shape. The three local curves stayed 
 Each order used the same kernel and 2 MiB-aligned buffer at a given footprint. Each local cycle exhausted one shuffled region before advancing to the next. With 32-byte nodes, that gives 128, 2,048 or 65,536 dependent loads per region. The order of the four configurations rotated across footprints. Bracketing readings reported 1,980 MHz SM, 3,201 MHz memory and 29–30 °C HBM.
 
 On this allocation, region-local traversal produced similar latencies across a 512-fold range of region sizes. That limits how much we can infer about translation from the curve: the three software groupings also change cache and DRAM locality. Identifying a GPU mapping size or estimating a TLB miss penalty would require independent translation evidence. The five repeats share one permutation per condition and describe within-run variability. [Verified region-sweep bundle](../../results/region-sweep/evidence/) · [Replay instructions](../pointer-chase.md#four-order-region-sweep)
+
+## Interleaving regions at a fixed 128 MiB
+
+How long can the chain leave a region before returning to it without losing the locality benefit? On one H200, the region-local control took 240.4 ns/load and the fully random control took 315.8 ns/load. Rotating between two regions crossed a 4 KiB boundary on every link and still measured 240.4 ns/load. The medians stayed within 240.3–240.7 ns/load through 256 regions.
+
+![H200 latency versus the number of 4 KiB regions in rotation. The steepest doubling is from 8,192 to 16,384 regions, between the local and random control lines.](h200-interleave.png)
+
+The horizontal axis counts distinct regions visited in a round of one serial pointer chain. Every configuration traversed the same 128 MiB buffer of 32-byte nodes. For the structured orders the host kept the shuffled region order and the shuffle inside each region fixed. The chain visited one node per region per round, taking 128 rounds to exhaust a group. K=1 supplied the local control. A separate shuffle of all nodes supplied the random control. Each point is a median of five measured traversals after warm-up. Bars show their minimum and maximum. [Method and complete repeat ranges](../../results/interleave/)
+
+### Where the curve steepens
+
+At 4,096 regions the median reached 245.4 ns/load. At 8,192 it reached 259.0 (range 256.0–262.3), then rose to 293.1 (290.2–295.3) at 16,384. That **34.1 ns/load increase** was the largest between adjacent measured doublings. With all 32,768 regions in rotation the median was 316.7, within 0.9 ns/load of fully random access.
+
+Doubling from 8,192 to 16,384 spreads each round across 32 to 64 MiB of logical regions within the fixed 128 MiB array. The chain touches only one node per region in each round. It now issues twice as many dependent loads before returning to a given region, even though the fraction of region-crossing links was already 100%. This makes revisit distance a better description of the observed change than crossing frequency. Longer spacing could reduce translation reuse, cache reuse, or both. The 4 KiB grouping is software-defined, and the experiment recorded no TLB misses, mapping sizes or page walks. The rise cannot establish a hardware TLB capacity.
+
+All measured endpoint readings showed 1,980 MHz SM and 3,201 MHz memory, with HBM at 29–30 °C. The repeat ranges cover one permutation per condition on one allocation. [Verified raw bundle](../../results/interleave/evidence/) · [Replay guide](../pointer-chase.md#fixed-footprint-interleave-sweep)
