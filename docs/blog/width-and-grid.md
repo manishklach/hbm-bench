@@ -32,3 +32,19 @@ The compact grid has 135,168 threads that revisit the input in strides. The larg
 For each window the runner poisoned the destination, synchronized, recorded a start event, issued 1, 32 or 100 copies, then recorded and synchronized the end event. A full-array known-answer check followed outside the timed region. Cell order rotated across repeats. All 96 timed windows and 12 warm-ups passed. Repeat 1 is retained separately in the packet. Effective GB/s is computed as `2 × 2^30 × copies / (event_ms × 10^6)`. Physical HBM transactions were outside this measurement.
 
 These data cover one device and one array size. They explain why the two original grid/width combinations can produce different payload rates; the original external-reference validation gate remains failed. [Verified raw bundle](../../results/copy-geometry/evidence/) · [Packet with repeat ranges](../../results/copy-geometry/packet.json) · [Replay and graph instructions](../copy-geometry.md)
+
+## When increasing threads per block reverses the result
+
+The first experiment changed both launch dimensions together. A second H200 allocation filled in the two missing geometries, crossing 528 and 262,144 blocks with 256 and 1,024 threads per block for each access width. All comparisons below use that second allocation. Each panel connects the two measured block sizes for a fixed block count.
+
+![Scalar COPY at 1, 32 and 100 copies. Increasing threads per block improves the 528-block grid and slows the 262,144-block grid.](h200-crossed-scalar.png)
+
+At 32 copies, scalar bandwidth rose from 2,144.5 to 3,025.1 GB/s on the compact grid (+41.1%). It fell from 3,209.1 to 2,181.3 GB/s on the large grid (-32.0%). A scalar COPY covers 268,435,456 elements. At 262,144 blocks of 256 threads each thread copies four elements in four grid-stride iterations. At 1,024 threads it copies exactly one. Even with useful work for every thread, increasing block size slowed this grid.
+
+![Float4 COPY at 1, 32 and 100 copies. The large grid leads at 256 threads and trails at 1,024 threads in every panel.](h200-crossed-float4.png)
+
+Vectorizing changes the mapping. The same input contains 67,108,864 float4 elements, exactly one per launched thread at 262,144 blocks of 256. That geometry led at every window length, reaching 4,276.9 GB/s at 32 copies. Raising the thread count fourfold leaves three quarters of launched threads with no vector to copy and bandwidth falls to 2,925.0 GB/s (-31.6%). On the compact grid the same change moves from 3,870.5 to 3,952.2 GB/s (+2.1%). Both compact configurations revisit the array in strides.
+
+The crossover persists from one launch to 100. At fixed thread count, increasing blocks helps at 256 and hurts at 1,024. At fixed block count, increasing threads helps at 528 blocks and hurts at 262,144. The scalar result rules out empty vector threads as a complete explanation. Actual residency, warp stalls and physical HBM traffic were not measured in these windows, so the timings cannot assign the penalty to a hardware mechanism.
+
+Each median uses seven repeats on one H200, with a 1 GiB source and 1 GiB destination. All 24 warm-ups and 192 measured windows passed the full-destination check. The archived CUDA events yield effective read-plus-write GB/s. Repeat 1 and the ranges of repeats 2-8 are available for each cell. [All 24 medians](../../results/copy-block-threads/) · [Verified raw bundle](../../results/copy-block-threads/evidence/) · [Replay instructions](../copy-geometry.md)
