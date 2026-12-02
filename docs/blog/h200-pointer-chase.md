@@ -29,3 +29,19 @@ Each point is the median of five measured traversals after one warm-up. Error ba
 The fully shuffled cycle crossed a 4 KiB region boundary on more than 99% of links. The local cycle shuffled the regions and visited their 128 nodes in random order before moving on, crossing a boundary once per 128 links. Both cycles covered the same footprint. Keeping successive requests close gives the translation lookaside buffer (TLB) an opportunity to reuse a cached address translation.
 
 That mechanism is consistent with the widening gap, but 4 KiB is our grouping choice. The GPU mapping page size, TLB misses and page walks were unobserved. Grouping also changes how soon nearby cache sectors and DRAM addresses are revisited. The 44.0 ns/load difference at 60 MiB measures the combined effect of reordering. Even with local ordering, latency had already risen from 145.2 to 206.7 ns/load between 16 and 48 MiB. Neither the nominal L2 capacity nor the region crossing count alone explains the curve. [Verified paired bundle](../../results/page-local/evidence/) · [Replay guide](../pointer-chase.md#paired-locality-sweep)
+
+## How large does a locality region need to be?
+
+The earlier two-order trial left open whether the 4 KiB choice was special. A separate H200 run compared three region sizes with a fresh fully random control at each footprint. Every curve below comes from that four-order run. Each point is the median of five traversals following a warm-up.
+
+![Four H200 latency curves and three random-minus-local gaps across 4 to 192 MiB, with the reported 60 MiB L2 capacity marked](h200-locality-regions.png)
+
+At 4 and 16 MiB all four orders measured about 145 ns/load. **32 MiB was the first measured size with a clear gap.** Relative to the fully random traversal, the 4 KiB, 64 KiB and 2 MiB orders saved 14.0, 12.2 and 10.8 ns/load respectively. At 48 MiB the three savings had grown to 27.2–28.7 ns/load. At the reported 60 MiB L2 capacity they reached 40.1–41.6 ns/load. The separation grew on both sides of the marker.
+
+Beyond 96 MiB the widening has a different shape. The three local curves stayed between 240.3 and 241.2 ns/load across 96, 128 and 192 MiB. Over those same footprints random access rose from 305.7 to 315.8 to 323.7 ns/load. At 192 MiB just 0.4 ns/load separated the three local medians, while each saved roughly 83 ns/load against random. Gaps use the unrounded medians. [All 11 footprints and gaps](../../results/region-sweep/)
+
+### What the region sweep isolates
+
+Each order used the same kernel and 2 MiB-aligned buffer at a given footprint. Each local cycle exhausted one shuffled region before advancing to the next. With 32-byte nodes, that gives 128, 2,048 or 65,536 dependent loads per region. The order of the four configurations rotated across footprints. Bracketing readings reported 1,980 MHz SM, 3,201 MHz memory and 29–30 °C HBM.
+
+On this allocation, region-local traversal produced similar latencies across a 512-fold range of region sizes. That limits how much we can infer about translation from the curve: the three software groupings also change cache and DRAM locality. Identifying a GPU mapping size or estimating a TLB miss penalty would require independent translation evidence. The five repeats share one permutation per condition and describe within-run variability. [Verified region-sweep bundle](../../results/region-sweep/evidence/) · [Replay instructions](../pointer-chase.md#four-order-region-sweep)

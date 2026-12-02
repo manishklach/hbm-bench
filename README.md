@@ -74,3 +74,7 @@ At 192 MiB the paired curves reached 335.6 ns/load for fully random access and 2
 ![Random and page-local H200 dependent-load latency with the 60 MiB L2 boundary marked](docs/blog/h200-page-local.png)
 
 [H200 locality region sweep](results/region-sweep/) compares fully random access with 4 KiB, 64 KiB and 2 MiB regions across all eleven footprints. At 192 MiB the three local medians were 240.4-240.8 ns/load versus 323.7 globally random.
+
+The first clear gap appeared at 32 MiB. At the 60 MiB L2 marker, the local orders saved 40.1–41.6 ns/load. From 96 through 192 MiB all three local curves stayed near 240–241 ns/load as fully random latency continued rising. [Technical analysis](docs/blog/h200-pointer-chase.md#how-large-does-a-locality-region-need-to-be) · [Replay guide](docs/pointer-chase.md#four-order-region-sweep) · [Verified bundle](results/region-sweep/evidence/)
+
+![H200 random, 4 KiB, 64 KiB and 2 MiB locality latency curves and their gaps at each footprint](docs/blog/h200-locality-regions.png)

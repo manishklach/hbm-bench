@@ -21,3 +21,9 @@ python pointer_chase/plot_page_local.py
 ~~~
 
 The verifier checks both traversal endpoints and order for all 132 windows, the SHA-256 inventory, and the region-crossing counts for each complete cycle. It recomputes ns/load from CUDA-event milliseconds and load counts. The plotter renders the median and range of repeats 1–5 for each pattern and size, and reads the L2 marker from the device record. A new acquisition uses `bash pointer_chase/run.sh --page-local` in a clean checkout with no existing evidence directory. [Technical analysis and figure](blog/h200-pointer-chase.md#random-versus-page-local-traversal) · [Verified paired bundle](../results/page-local/evidence/)
+
+## Four-order region sweep
+
+From the repository root run `python pointer_chase/verify.py --region-sweep` to check all 264 archived traversals. Then run `python pointer_chase/plot_regions.py` with Matplotlib installed to rebuild the figure. The plotter replays verification before reading the CUDA-event windows. It divides each duration in nanoseconds by its load count, excludes repeat zero and computes a median per footprint and order. The lower panel subtracts each local median from the fully random median at the same size. Both panels mark the device-reported L2 capacity.
+
+For a new H200 acquisition use `bash pointer_chase/run.sh --region-sweep` in a checkout with no existing evidence directory. The verifier checks the expected region sizes and full-cycle crossing counts, rotated order, traversal endpoints, bracketing sensor status and SHA-256 inventory. [Figure and interpretation](blog/h200-pointer-chase.md#how-large-does-a-locality-region-need-to-be) · [Verified bundle](../results/region-sweep/evidence/) · [Median and gap table](../results/region-sweep/)
