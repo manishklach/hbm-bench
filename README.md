@@ -85,3 +85,5 @@ The largest increase between adjacent doublings was **34.1 ns/load**, from 259.0
 
 ![H200 median ns/load at fixed 128 MiB versus region count, with region-local and fully random baselines](docs/blog/h200-interleave.png)
 
+
+[Fine interleave sweep](results/interleave-fine/) measured 261.0 to 296.2 ns/load across nine counts from 8,192 to 16,384 on one H200, with 12 repeats and same-run local and random controls.

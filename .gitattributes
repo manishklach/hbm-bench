@@ -9,3 +9,4 @@ results/pointer-chase/evidence/** -text
 results/page-local/evidence/** -text
 results/region-sweep/evidence/** -text
 results/interleave/evidence/** -text
+results/interleave-fine/evidence/** -text
