@@ -1,0 +1,5 @@
+# Matched COPY experiment
+
+On one H200 run each cell with 1 GiB FP32 per array, eight repeats, one warm-up, same pseudorandom source, poisoned destination, full-array validation, default CUDA stream and equal read+write payload accounting. Cross HBM Bench's CUDA-event window with BabelStream's host-clock run_all driver at 1, 32 and 100 launches per final synchronization. Both drivers dynamically link the same kernel binary. Cross the original vectorized HBM Bench kernel/geometry, original scalar BabelStream kernel/geometry, and cudaMemcpy device-to-device. Alternate driver order between adjacent cells. Report median repeats 2–8, full ranges and repeat 1 separately.
+
+Run the pinned NVIDIA bandwidthTest at its native 100 copies and at matched 1/32 counts, recording its event time and checking the entire copied payload after timing. Its stock data initializer is retained. Claim a timing-harness explanation only for differences at fixed implementation and launch count; attribute the implementation effect to the kernel and its launch geometry together. This study leaves the original pilot gate unchanged.
