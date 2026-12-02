@@ -48,7 +48,8 @@ int main(int argc,char **argv) {
                 CUDA(cudaMemset(dst,0xff,bytes)); CUDA(cudaDeviceSynchronize());
                 bool sampled=monitor && monitor->take(0);
                 CUDA(cudaEventRecord(start));
-                for(int copy=0;copy<copies;copy++){
+                int windows=monitor && getenv("HBM_PROFILE_EXTENDED")?16:1;
+                for(int copy=0;copy<copies*windows;copy++){
                     if(wide) width_copy<float4><<<blocks,threads>>>((float4*)src,(float4*)dst,n/4);
                     else width_copy<float><<<blocks,threads>>>(src,dst,n);
                 }
@@ -64,7 +65,7 @@ int main(int argc,char **argv) {
                 unsigned mismatch; CUDA(cudaMemcpy(&mismatch,bad,sizeof(unsigned),cudaMemcpyDeviceToHost));
                 if(mismatch) return 3;
                 printf("{\"copies\":%d,\"repeat\":%d,\"slot\":%d,\"width\":%d,\"blocks\":%d,\"threads\":%d,\"event_ms\":%.9g,\"correct\":true}\n",
-                       copies,rep,slot,wide?16:4,blocks,threads,ms);
+                       copies*windows,rep,slot,wide?16:4,blocks,threads,ms);
             }
         }
     }
