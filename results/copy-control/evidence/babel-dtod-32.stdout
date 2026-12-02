@@ -1,0 +1,5 @@
+Using CUDA device NVIDIA H200
+Driver: 13020
+Memory: DEFAULT
+function,num_times,n_elements,sizeof,max_MB_per_sec,min_runtime,max_runtime,avg_runtime
+Copy,8,268435456,4,132135,0.0162522,0.0162581,0.0162547

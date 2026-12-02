@@ -1,0 +1,14 @@
+[CUDA Bandwidth Test] - Starting...
+Running on...
+
+ Device 0: NVIDIA H200
+ Range Mode
+
+ Device to Device Bandwidth, 1 Device(s)
+ PINNED Memory Transfers
+   Transfer Size (Bytes)	Bandwidth(GB/s)
+   1073741824			4245.0
+
+Result = PASS
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.

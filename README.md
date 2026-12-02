@@ -44,3 +44,7 @@ The pilot harness now writes the device-visible framebuffer capacity, reserved b
 Each repeat records monotonic window boundaries and bracket reads of GPU temperature, device memory temperature, SM clock and memory clock. A separate thread polls the same fields at approximately 50 ms plus read overhead. Each poll has start/end timestamps; the raw HBM field also retains its driver-reported timestamp. A successful poll can return cached data. NVML status zero indicates success; a failed field stores its numeric status and a null value.
 
 Run `python thermal.py results/thermal/evidence` to check the raw inventory, benchmark outcomes, telemetry status and chronology. The replay joins only polls wholly inside the repeat and flags the memory clock as observationally fixed only when both brackets and every available interior clock agree. Short windows can have zero interior polls. Rebuild the long-window figure with `python plot_thermal.py results/thermal/evidence results/thermal/temperature.png`. [H200 thermal results](results/thermal/README.md)
+
+## Matched COPY reference experiment
+
+At 32 one-GiB copies per window, the HBM Bench and BabelStream harnesses agreed within 0.2% for each shared kernel. Switching from the scalar kernel and its launch geometry to the vector kernel and its geometry raised measured throughput from about 2,185 to 3,832 effective GB/s. The CUDA D2D path reached about 4,245 GB/s, closely reproducing NVIDIA bandwidthTest. [Matched results, figure and verified evidence](results/copy-control/README.md)

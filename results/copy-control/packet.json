@@ -1,0 +1,233 @@
+[
+  {
+    "driver": "event",
+    "path": "scalar",
+    "count": 1,
+    "repeat1_gbs": 2175.5394071071005,
+    "median_gbs": 2176.2449417965095,
+    "range_gbs": [
+      2174.341086808566,
+      2176.52720492864
+    ]
+  },
+  {
+    "driver": "babel",
+    "path": "scalar",
+    "count": 1,
+    "repeat1_gbs": 2171.471898057845,
+    "median_gbs": 2169.6356277594236,
+    "range_gbs": [
+      2167.7543186335424,
+      2171.9199190087675
+    ]
+  },
+  {
+    "driver": "event",
+    "path": "vector",
+    "count": 1,
+    "repeat1_gbs": 3802.8482964301556,
+    "median_gbs": 3804.1416183574597,
+    "range_gbs": [
+      3789.534353328989,
+      3811.920867990816
+    ]
+  },
+  {
+    "driver": "babel",
+    "path": "vector",
+    "count": 1,
+    "repeat1_gbs": 3771.98861808039,
+    "median_gbs": 3780.5880474412397,
+    "range_gbs": [
+      3774.056870505367,
+      3785.9133825784957
+    ]
+  },
+  {
+    "driver": "event",
+    "path": "dtod",
+    "count": 1,
+    "repeat1_gbs": 4212.470523877112,
+    "median_gbs": 4214.851233358319,
+    "range_gbs": [
+      4212.470523877112,
+      4226.797738803072
+    ]
+  },
+  {
+    "driver": "babel",
+    "path": "dtod",
+    "count": 1,
+    "repeat1_gbs": 4167.532487594341,
+    "median_gbs": 4169.409692519469,
+    "range_gbs": [
+      4140.429890757372,
+      4174.126338500413
+    ]
+  },
+  {
+    "driver": "bandwidthTest",
+    "path": "dtod",
+    "count": 1,
+    "repeat1_gbs": 4153.8046239646355,
+    "median_gbs": 4143.033970795137,
+    "range_gbs": [
+      3611.1097839913023,
+      4205.079458621396
+    ]
+  },
+  {
+    "driver": "event",
+    "path": "scalar",
+    "count": 32,
+    "repeat1_gbs": 2184.5288850646134,
+    "median_gbs": 2184.2555337479766,
+    "range_gbs": [
+      2184.117824512103,
+      2184.4066366540264
+    ]
+  },
+  {
+    "driver": "babel",
+    "path": "scalar",
+    "count": 32,
+    "repeat1_gbs": 2186.3732845294107,
+    "median_gbs": 2185.1251602924885,
+    "range_gbs": [
+      2183.421260851499,
+      2186.225059076565
+    ]
+  },
+  {
+    "driver": "event",
+    "path": "vector",
+    "count": 32,
+    "repeat1_gbs": 3831.3235159232754,
+    "median_gbs": 3828.161249177518,
+    "range_gbs": [
+      3826.851546229778,
+      3830.216454221818
+    ]
+  },
+  {
+    "driver": "babel",
+    "path": "vector",
+    "count": 32,
+    "repeat1_gbs": 3835.803836212608,
+    "median_gbs": 3835.5163106963773,
+    "range_gbs": [
+      3832.6934439305082,
+      3836.8860292678687
+    ]
+  },
+  {
+    "driver": "event",
+    "path": "dtod",
+    "count": 32,
+    "repeat1_gbs": 4244.458460527533,
+    "median_gbs": 4245.448247803172,
+    "range_gbs": [
+      4244.583971406528,
+      4246.212285056804
+    ]
+  },
+  {
+    "driver": "babel",
+    "path": "dtod",
+    "count": 32,
+    "repeat1_gbs": 4226.912160934878,
+    "median_gbs": 4227.7162213698775,
+    "range_gbs": [
+      4226.778007276731,
+      4228.315564940672
+    ]
+  },
+  {
+    "driver": "bandwidthTest",
+    "path": "dtod",
+    "count": 32,
+    "repeat1_gbs": 4237.155624111294,
+    "median_gbs": 4242.119108709914,
+    "range_gbs": [
+      4224.361424755669,
+      4244.474968716215
+    ]
+  },
+  {
+    "driver": "event",
+    "path": "scalar",
+    "count": 100,
+    "repeat1_gbs": 2182.580241657253,
+    "median_gbs": 2184.0541239713198,
+    "range_gbs": [
+      2183.6327390537554,
+      2184.091746454826
+    ]
+  },
+  {
+    "driver": "babel",
+    "path": "scalar",
+    "count": 100,
+    "repeat1_gbs": 2184.4413594280327,
+    "median_gbs": 2185.573873173139,
+    "range_gbs": [
+      2184.880432919524,
+      2185.8402258226797
+    ]
+  },
+  {
+    "driver": "event",
+    "path": "vector",
+    "count": 100,
+    "repeat1_gbs": 3830.283315944387,
+    "median_gbs": 3830.202528371418,
+    "range_gbs": [
+      3825.565047598364,
+      3831.8997833137983
+    ]
+  },
+  {
+    "driver": "babel",
+    "path": "vector",
+    "count": 100,
+    "repeat1_gbs": 3835.318626052854,
+    "median_gbs": 3835.1503357340275,
+    "range_gbs": [
+      3834.700332717027,
+      3838.006833437778
+    ]
+  },
+  {
+    "driver": "event",
+    "path": "dtod",
+    "count": 100,
+    "repeat1_gbs": 4245.112678709345,
+    "median_gbs": 4244.718011220118,
+    "range_gbs": [
+      4244.283097750116,
+      4245.056338877187
+    ]
+  },
+  {
+    "driver": "babel",
+    "path": "dtod",
+    "count": 100,
+    "repeat1_gbs": 4229.329706106515,
+    "median_gbs": 4229.276731846866,
+    "range_gbs": [
+      4228.401099711636,
+      4229.674154451662
+    ]
+  },
+  {
+    "driver": "bandwidthTest",
+    "path": "dtod",
+    "count": 100,
+    "repeat1_gbs": 4243.681916262232,
+    "median_gbs": 4244.830675518366,
+    "range_gbs": [
+      4243.378674369078,
+      4245.322041551319
+    ]
+  }
+]
