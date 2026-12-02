@@ -12,7 +12,8 @@ cuobjdump --dump-sass geometry | awk '/Function :/{keep=($0 ~ /width_copy/)} kee
 nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,temperature.gpu,power.draw --format=csv -lms 100 > "$out/telemetry.csv" &
 sampler=$!
 trap 'kill "$sampler" 2>/dev/null || true' EXIT
-./geometry > "$out/windows.ndjson"
+shift
+./geometry "$@" > "$out/windows.ndjson"
 kill "$sampler"; wait "$sampler" || true
 trap - EXIT
 (cd "$out"; sha256sum -- * > SHA256SUMS)

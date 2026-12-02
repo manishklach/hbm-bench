@@ -1,7 +1,7 @@
 #define main original_hbm_main
 #include "../hbm_bench.cu"
 #undef main
-#include <type_traits>
+#include <cstring>
 
 template<class T>
 __global__ void width_copy(const T *__restrict__ src,T *__restrict__ dst,size_t n) {
@@ -9,7 +9,10 @@ __global__ void width_copy(const T *__restrict__ src,T *__restrict__ dst,size_t 
         dst[i]=src[i];
 }
 
-int main() {
+int main(int argc,char **argv) {
+    bool crossed=argc==2 && !strcmp(argv[1],"--cross-blocks");
+    if(argc!=1 && !crossed) return 2;
+    int cells=crossed?8:4;
     int count; CUDA(cudaGetDeviceCount(&count));
     cudaDeviceProp prop{}; CUDA(cudaGetDeviceProperties(&prop,0));
     if(count!=1 || std::string(prop.name)!="NVIDIA H200") return 2;
@@ -24,13 +27,14 @@ int main() {
     CUDA(cudaFree(aux));
     cudaEvent_t start,end;
     CUDA(cudaEventCreate(&start)); CUDA(cudaEventCreate(&end));
-    printf("{\"model\":\"%s\",\"sm_count\":%d,\"array_bytes\":%zu}\n",prop.name,prop.multiProcessorCount,bytes);
+    if(crossed && small!=528) return 2;
+    printf("{\"cells\":%d,\"model\":\"%s\",\"sm_count\":%d,\"array_bytes\":%zu}\n",cells,prop.name,prop.multiProcessorCount,bytes);
     for(int copies : {1,32,100}) {
         for(int rep=0;rep<=8;rep++) {
-            for(int slot=0;slot<4;slot++) {
-                int cell=(slot+rep)%4;
-                int threads=cell>=2?1024:256;
-                int blocks=cell>=2?int(n/1024):small;
+            for(int slot=0;slot<cells;slot++) {
+                int cell=(slot+rep)%cells;
+                int threads=(cell/2)%2?1024:256;
+                int blocks=cell>=cells/2?int(n/1024):small;
                 bool wide=cell%2;
                 CUDA(cudaMemset(dst,0xff,bytes)); CUDA(cudaDeviceSynchronize());
                 CUDA(cudaEventRecord(start));
