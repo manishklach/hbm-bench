@@ -4,6 +4,8 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <cstdint>
 #include <numeric>
 #include <random>
 #include <vector>
@@ -19,7 +21,9 @@ __global__ void chase(const Node *nodes, unsigned index, unsigned loads, unsigne
     *result=index;
 }
 
-int main() {
+int main(int argc,char **argv) {
+    bool paired=argc==2 && !strcmp(argv[1],"--page-local");
+    if(argc!=1 && !paired) return 2;
     cudaDeviceProp prop{};
     GPU(cudaGetDeviceProperties(&prop,0));
     printf("{\"gpu\":\"%s\",\"l2_bytes\":%d,\"node_bytes\":32}\n",prop.name,prop.l2CacheSize);
@@ -29,32 +33,57 @@ int main() {
     GPU(cudaEventCreate(&start)); GPU(cudaEventCreate(&end));
     unsigned *result;
     GPU(cudaMalloc(&result,sizeof(unsigned)));
+    unsigned size_index=0;
     for(unsigned mib : {4,16,32,48,56,60,64,72,96,128,192}) {
         unsigned count=mib*32768;
-        std::vector<unsigned> order(count);
-        std::iota(order.begin(),order.end(),0u);
-        std::mt19937 rng(4200+mib);
-        std::shuffle(order.begin(),order.end(),rng);
-        std::vector<Node> host(count);
-        for(unsigned i=0;i<count;++i) host[order[i]].next=order[(i+1)%count];
         Node *nodes;
         GPU(cudaMalloc(&nodes,count*sizeof(Node)));
-        GPU(cudaMemcpy(nodes,host.data(),count*sizeof(Node),cudaMemcpyHostToDevice));
-        for(unsigned rep=0;rep<=5;++rep) {
-            unsigned offset=count/7*rep;
-            unsigned expected=order[(offset+count-1)%count];
-            printf("{\"mib\":%u,\"rep\":%u,\"loads\":%u,\"before\":",mib,rep,count-1);
-            sensor_read(stdout,dev);
-            GPU(cudaEventRecord(start));
-            chase<<<1,1>>>(nodes,order[offset],count-1,result);
-            GPU(cudaEventRecord(end)); GPU(cudaEventSynchronize(end));
-            float ms; GPU(cudaEventElapsedTime(&ms,start,end));
-            printf(",\"after\":"); sensor_read(stdout,dev);
-            unsigned actual;
-            GPU(cudaMemcpy(&actual,result,sizeof(actual),cudaMemcpyDeviceToHost));
-            printf(",\"ms\":%.9g,\"expected\":%u,\"actual\":%u}\n",ms,expected,actual);
-            if(actual!=expected) return 3;
+        if(paired && reinterpret_cast<uintptr_t>(nodes)%4096) return 4;
+        for(unsigned arm=0; arm<(paired?2u:1u); ++arm) {
+            bool local=paired && ((arm+size_index)%2==1);
+            std::vector<unsigned> order(count);
+            std::iota(order.begin(),order.end(),0u);
+            std::mt19937 rng(4200+mib);
+            constexpr unsigned per_page=4096/sizeof(Node);
+            if(local) {
+                std::vector<unsigned> pages(count/per_page);
+                std::iota(pages.begin(),pages.end(),0u);
+                std::shuffle(pages.begin(),pages.end(),rng);
+                for(unsigned i=0;i<pages.size();++i) {
+                    auto first=order.begin()+i*per_page;
+                    std::iota(first,first+per_page,pages[i]*per_page);
+                    std::shuffle(first,first+per_page,rng);
+                }
+            } else {
+                std::shuffle(order.begin(),order.end(),rng);
+            }
+            std::vector<Node> host(count);
+            unsigned transitions=0;
+            for(unsigned i=0;i<count;++i) {
+                unsigned next=order[(i+1)%count];
+                host[order[i]].next=next;
+                transitions+=(next/per_page!=order[i]/per_page);
+            }
+            GPU(cudaMemcpy(nodes,host.data(),count*sizeof(Node),cudaMemcpyHostToDevice));
+            for(unsigned rep=0;rep<=5;++rep) {
+                unsigned offset=count/7*rep;
+                unsigned expected=order[(offset+count-1)%count];
+                if(paired) printf("{\"pattern\":\"%s\",\"page_bytes\":4096,\"cycle_page_crossings\":%u,",local?"page-local":"random",transitions);
+                else putchar('{');
+                printf("\"mib\":%u,\"rep\":%u,\"loads\":%u,\"before\":",mib,rep,count-1);
+                sensor_read(stdout,dev);
+                GPU(cudaEventRecord(start));
+                chase<<<1,1>>>(nodes,order[offset],count-1,result);
+                GPU(cudaEventRecord(end)); GPU(cudaEventSynchronize(end));
+                float ms; GPU(cudaEventElapsedTime(&ms,start,end));
+                printf(",\"after\":"); sensor_read(stdout,dev);
+                unsigned actual;
+                GPU(cudaMemcpy(&actual,result,sizeof(actual),cudaMemcpyDeviceToHost));
+                printf(",\"ms\":%.9g,\"expected\":%u,\"actual\":%u}\n",ms,expected,actual);
+                if(actual!=expected) return 3;
+            }
         }
+        ++size_index;
         GPU(cudaFree(nodes));
     }
     GPU(cudaFree(result)); GPU(cudaEventDestroy(start)); GPU(cudaEventDestroy(end)); nvmlShutdown();
