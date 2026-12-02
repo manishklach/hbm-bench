@@ -61,3 +61,19 @@ At 4,096 regions the median reached 245.4 ns/load. At 8,192 it reached 259.0 (ra
 Doubling from 8,192 to 16,384 spreads each round across 32 to 64 MiB of logical regions within the fixed 128 MiB array. The chain touches only one node per region in each round. It now issues twice as many dependent loads before returning to a given region, even though the fraction of region-crossing links was already 100%. This makes revisit distance a better description of the observed change than crossing frequency. Longer spacing could reduce translation reuse, cache reuse, or both. The 4 KiB grouping is software-defined, and the experiment recorded no TLB misses, mapping sizes or page walks. The rise cannot establish a hardware TLB capacity.
 
 All measured endpoint readings showed 1,980 MHz SM and 3,201 MHz memory, with HBM at 29–30 °C. The repeat ranges cover one permutation per condition on one allocation. [Verified raw bundle](../../results/interleave/evidence/) · [Replay guide](../pointer-chase.md#fixed-footprint-interleave-sweep)
+
+## Fine interleave results
+
+In a separate H200 allocation, the fine sweep kept the footprint at 128 MiB and tested nine region counts in steps of 1,024. Median latency rose from **261.0 to 296.2 ns/load**. The 35.2 ns/load endpoint difference closely follows the 34.1 ns/load rise in the coarse sweep. The controls in this figure come from the fine run itself.
+
+![Nine median latencies with twelve-repeat minimum-to-maximum bars, between region-local and fully random control lines](h200-interleave-fine.png)
+
+Each condition had one warm-up and twelve measured traversals of the same cycle from different starting offsets. The region-local control measured 242.6 ns/load and fully random access measured 323.0. Every successive median increased, but several neighboring ranges overlapped. At 11,264 and 12,288 regions the medians differed by only 0.4 ns/load, with respective ranges of 273.2–278.8 and 273.3–279.3. The nine points resolve a broad rise. They offer little basis for assigning a precise threshold to an individual step. [All repeat ranges and differences from both controls](../../results/interleave-fine/)
+
+### Why the last group matters
+
+The array contains exactly 32,768 logical regions of 4 KiB each. At the two endpoints the division is exact: four groups of 8,192 or two groups of 16,384. Inside each full group the chain visits one node in every region before circling back to the first region. All 128 nodes per region are eventually visited.
+
+At a nominal width of 12,288, the partition is **12,288 + 12,288 + 8,192**. One quarter of the nodes belong to that shorter last group. During its rounds a region is revisited after 8,192 loads, compared with 12,288 in the full groups. The timing includes both spacings. The graph therefore uses nominal width on the horizontal axis, and the companion table gives each tail size. The endpoint comparison is particularly informative because neither endpoint includes a short group.
+
+Measured endpoints reported 1,980 MHz SM, 3,201 MHz memory and 27–29 °C HBM. The ranges describe repeat variability on one allocation. Separating translation reuse from cache reuse, or identifying a hardware TLB capacity, would require additional evidence. [Verified fine-sweep bundle](../../results/interleave-fine/evidence/) · [Replay guide](../pointer-chase.md#fine-interleave-sweep)

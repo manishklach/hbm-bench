@@ -87,3 +87,7 @@ The largest increase between adjacent doublings was **34.1 ns/load**, from 259.0
 
 
 [Fine interleave sweep](results/interleave-fine/) measured 261.0 to 296.2 ns/load across nine counts from 8,192 to 16,384 on one H200, with 12 repeats and same-run local and random controls.
+
+The fine sweep gained **35.2 ns/load** between the two widths that divide the buffer evenly. Intermediate measurements include shorter final groups. The 12,288-region configuration, for example, spends one quarter of its node visits in a group of 8,192. [Technical blog](docs/blog/h200-pointer-chase.md#fine-interleave-results) · [Replay guide](docs/pointer-chase.md#fine-interleave-sweep) · [Verified bundle](results/interleave-fine/evidence/)
+
+![Fine H200 interleave sweep at 128 MiB with repeat ranges and local and random controls](docs/blog/h200-interleave-fine.png)
