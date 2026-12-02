@@ -1,0 +1,3 @@
+{"cells":8,"model":"NVIDIA H200","sm_count":132,"array_bytes":1073741824}
+{"copies":32,"repeat":0,"slot":6,"width":4,"blocks":262144,"threads":1024,"event_ms":31.6212807,"correct":true}
+{"copies":32,"repeat":1,"slot":5,"width":4,"blocks":262144,"threads":1024,"event_ms":31.4894409,"correct":true}

@@ -1,0 +1,10 @@
+{"cells":8,"model":"NVIDIA H200","sm_count":132,"array_bytes":1073741824}
+{"copies":512,"repeat":0,"slot":7,"width":16,"blocks":262144,"threads":1024,"event_ms":376.134125,"correct":true}
+{"copies":512,"repeat":1,"slot":6,"width":16,"blocks":262144,"threads":1024,"event_ms":376.007355,"correct":true}
+{"copies":512,"repeat":2,"slot":5,"width":16,"blocks":262144,"threads":1024,"event_ms":375.970306,"correct":true}
+{"copies":512,"repeat":3,"slot":4,"width":16,"blocks":262144,"threads":1024,"event_ms":375.935669,"correct":true}
+{"copies":512,"repeat":4,"slot":3,"width":16,"blocks":262144,"threads":1024,"event_ms":375.966125,"correct":true}
+{"copies":512,"repeat":5,"slot":2,"width":16,"blocks":262144,"threads":1024,"event_ms":375.906982,"correct":true}
+{"copies":512,"repeat":6,"slot":1,"width":16,"blocks":262144,"threads":1024,"event_ms":375.942749,"correct":true}
+{"copies":512,"repeat":7,"slot":0,"width":16,"blocks":262144,"threads":1024,"event_ms":375.967529,"correct":true}
+{"copies":512,"repeat":8,"slot":7,"width":16,"blocks":262144,"threads":1024,"event_ms":375.942719,"correct":true}

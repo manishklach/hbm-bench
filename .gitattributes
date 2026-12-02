@@ -4,3 +4,4 @@ results/thermal/evidence/** -text
 results/copy-control/evidence/** -text
 results/copy-geometry/evidence/** -text
 results/copy-block-threads/evidence/** -text
+results/copy-profile/evidence/** -text

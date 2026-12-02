@@ -56,3 +56,5 @@ On a fresh H200, crossing both access widths with both exact grid configurations
 The [24-condition COPY comparison](results/copy-block-threads/) isolates both launch dimensions for scalar and float4 access. At 32 copies, float4 reached 4,277 GB/s with 262,144 blocks of 256 threads. Increasing to 1,024 threads on that grid reduced throughput to 2,925 GB/s.
 
 At 528 blocks, raising threads per block from 256 to 1,024 improved both scalar and float4 bandwidth. At 262,144 blocks it reduced both by about 32% at 32 copies. The crossover held at 1 and 100 copies on this allocation. [Technical blog and graphs](docs/blog/width-and-grid.md#when-increasing-threads-per-block-reverses-the-result) · [Verified bundle](results/copy-block-threads/evidence/) · [Replay guide](docs/copy-geometry.md#replay-the-crossed-block-count-experiment)
+
+[H200 crossover profile](results/copy-profile/) compares measured SM occupancy, DRAM bandwidth utilization and effective GB/s across all four grids and both widths, with the Nsight counter-access diagnostic.
