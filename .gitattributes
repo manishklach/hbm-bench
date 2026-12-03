@@ -12,3 +12,4 @@ results/interleave/evidence/** -text
 results/interleave-fine/evidence/** -text
 results/kv-gather/evidence/** -text
 results/kv-gather-replica/evidence/** -text
+results/kv-gather-b300/evidence/** -text

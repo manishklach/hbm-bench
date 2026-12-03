@@ -105,3 +105,5 @@ At batch 128, the 8-token block speedups were 1.10× for contiguous and 1.11× f
 At batch 32, the first GPU's slowdown for scattered 8-token INT4 blocks became a tie on the second. The batch-128 advantage held on both devices for both layouts and block sizes. [Technical comparison](docs/blog/h200-kv-gather.md#what-replicated-on-a-second-h200) · [Replay guide](docs/kv-gather.md#two-gpu-comparison) · [First bundle](results/kv-gather/evidence/) · [Second bundle](results/kv-gather-replica/evidence/)
 
 ![FP16 versus INT4 ns per gathered row on both H200s across both batches, layouts and block sizes](docs/blog/h200-kv-gather-replication.png)
+
+[Three-GPU KV gather comparison](results/kv-gather-b300/) adds B300 SXM6 AC. At batch 128, both formats measured about 0.609 ns/token on B300; the INT4 speedup seen on the two H200s did not replicate on this allocation.
