@@ -41,3 +41,32 @@ Points are medians and whiskers span eight timed launches after warm-up. All six
 Both paths gather the same 65,536 rows per batch-128 launch and materialize 32 MiB of dense FP16 output. Packing reduces the input payload per launch from 32 MiB to 8 MiB, but INT4 also reads scales and unpacks and rescales the values. The clock covers that entire kernel. On B300 the input reduction delivered essentially no net change in median elapsed time. A shared cost such as output writes could limit the gain, or dequantization could offset part of it. This run collected neither physical DRAM byte counts nor instruction-level timing, so it cannot distinguish those mechanisms.
 
 All three runs used matching kernel and protocol source hashes and driver 595.112.07. The H200s were compiled for sm_90 and the B300 for sm_103. These repeated synthetic gathers measure time per materialized KV row on two H200 allocations and one B300 allocation. [H200 #1 evidence](../../results/kv-gather/evidence/) · [H200 #2 evidence](../../results/kv-gather-replica/evidence/) · [B300 evidence](../../results/kv-gather-b300/evidence/)
+
+## Four-GPU timing audit
+
+Was the second B300 slower because of one unusually long launch? At batch 32, even its fastest measured launch in each condition took longer than the first B300's slowest launch in the same condition. The eight cell medians were **27.8–41.1% higher**. At batch 128 the gap narrowed to **5.3–16.2%**, with considerable movement inside individual conditions.
+
+Each panel below shows all eight measured launches for each GPU, left to right. Panels follow the acquisition order: read each row from FP16 to INT4, then move down. Batch 32 ran first. Each batch has its own vertical scale, shared across its eight panels. The warm-up for each condition is excluded. Lines connect successive measurements on the same GPU; matching repeat positions across placements gives an ordinal comparison across separate runs.
+
+![Batch 32, all eight launches per condition for both H200s and B300s. B300 #2 stays above B300 #1 in every panel.](kv-repeat-batch-32.png)
+
+![Batch 128, all eight launches per condition for both H200s and B300s. B300 #2 generally moves down toward the other B300 as repeats progress.](kv-repeat-batch-128.png)
+
+### What persisted after the early launches?
+
+| Observation comparing B300 #2 with B300 #1 | Batch 32 | Batch 128 |
+|---|---:|---:|
+| Higher time at the same repeat position | 64/64 | 63/64 |
+| Conditions with all eight B300 #2 times above all eight B300 #1 times | 8/8 | 4/8 |
+| Extra kernel time, range of differences between cell medians | 4.29–5.89 µs | 2.13–6.45 µs |
+| Extra kernel time using only repeats 5–8 | 4.26–5.78 µs | 1.26–4.14 µs |
+
+At batch 128 the latter-four median on B300 #2 was lower than the first-four median in **every condition**, by 5.7–12.4%. The median of those eight percentage changes was −9.7%. The other three GPUs' median changes were all within 0.3% of zero at that batch. This repeated within-condition speedup explains why retaining the early launches enlarges the measured gap. It leaves a persistent difference even in repeats 5–8. At batch 32 the second B300's median within-condition change was −3.9%, and the absolute gap to the first B300 barely changed when the early half was excluded.
+
+Dropping repeat 1, or independently dropping each GPU's slowest launch, also left the second B300 slower in every cell. The two H200s retained lower batch-128 medians for INT4 in all matched conditions. The first B300's FP16 and INT4 medians were nearly equal, while the second B300 favored different formats in different conditions. [Four-GPU median table](../../results/kv-gather-b300-replica/)
+
+### What the archive can explain
+
+Both B300s used the same benchmark and protocol hashes, native sm_103 build target, CUDA compiler 13.0.88 and driver 595.112.07. The event window covers the gather kernel. The destination poison, CPU copy-back and reference check are outside the window, and they separate successive launches. Placement-specific clock or power behavior is a possible explanation for the changing times. These bundles contain no synchronized SM or memory clocks, power, thermal, utilization or co-tenant measurements to test it. Fixed condition order also confounds elapsed run time with batch and workload. The evidence supports a persistent placement difference plus an early-repeat effect at batch 128; its physical cause remains unresolved.
+
+[H200 #1 bundle](../../results/kv-gather/evidence/) · [H200 #2 bundle](../../results/kv-gather-replica/evidence/) · [B300 #1 bundle](../../results/kv-gather-b300/evidence/) · [B300 #2 bundle](../../results/kv-gather-b300-replica/evidence/)
