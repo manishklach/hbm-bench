@@ -12,3 +12,14 @@ Verification checks the SHA-256 inventory, cell and repeat order, recorded corre
 For each timed launch, compute `event_ms × 1,000,000 / (batch × 512)`. Exclude repeat zero and take the median and observed range across repeats 1–8. For format speedup divide the FP16 median by the INT4 median at identical batch, block size and layout. For scattering cost divide the scattered median by the contiguous median at fixed format, batch and block size, subtract one and multiply by 100. A logical block size of 8 or 4,096 refers to tokens for both formats; the corresponding FP16 payloads occupy 4 KiB or 2 MiB.
 
 [Technical blog and graph](blog/h200-kv-gather.md) · [Matched comparisons](../results/kv-gather/) · [Verified raw bundle](../results/kv-gather/evidence/) · [Frozen protocol](../kv_gather/PROTOCOL.md)
+
+## Two-GPU comparison
+
+Run the following from the repository root. The plotting command verifies both raw inventories, recomputes all 32 cell summaries and compares them with the archived JSON before writing `docs/blog/h200-kv-gather-replication.png`.
+
+~~~sh
+python kv_gather/verify.py results/kv-gather-replica/evidence
+python kv_gather/plot.py --compare
+~~~
+
+Read across columns to compare batches and down rows to compare GPUs. Compute each FP16/INT4 ratio within one batch, layout, block size and allocation. The eight-repeat ranges describe within-condition variation. [Blog and graph](blog/h200-kv-gather.md#what-replicated-on-a-second-h200) · [First verified bundle](../results/kv-gather/evidence/) · [Second verified bundle](../results/kv-gather-replica/evidence/)

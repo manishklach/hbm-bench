@@ -15,3 +15,15 @@ Each row has 128 key elements and 128 value elements. Switching their storage fr
 The shuffled table relocates whole blocks and preserves token order within each one. A 512-row window spans at least 64 blocks of eight tokens, but can fit inside a single 4,096-token block. At batch 128 the INT4 speedups were 1.10× contiguous and 1.11× scattered with small blocks, falling to 1.04× and 1.03× with large blocks. The batch-32 small-block INT4 median increased 8.1% when blocks were scattered; scattering changed each of the other matched format/layout medians by less than 2% in magnitude. Layout, batch and format all matter when quoting a result.
 
 All 144 launches, including warm-ups, matched the logical CPU reference bit for bit. The generated inputs are exactly representable by both paths. Quantization error on a model, attention arithmetic and end-to-end generation were outside the experiment. The same requests were reused in a fixed cell order; a second allocation would help establish how well these timing differences reproduce. [Verified bundle](../../results/kv-gather/evidence/) · [Replay guide](../kv-gather.md)
+
+## What replicated on a second H200?
+
+The batch-128 result held on a second H200 in Montréal. With scattered 8-token blocks, FP16 and INT4 measured 0.811 and 0.720 ns per gathered row on GPU 2, compared with 0.788 and 0.707 on GPU 1. That is a 1.125× and 1.114× INT4 speedup, respectively. Contiguous placement gave a similar gain. With 4,096-token blocks the gain shrank to 1.030–1.045× across both GPUs and layouts.
+
+![Two H200s by row and batches 32 and 128 by column. Each panel compares FP16 and dequantizing INT4 at both block sizes and layouts in ns per gathered row.](h200-kv-gather-replication.png)
+
+All panels share a vertical scale. Points are medians and whiskers span eight timed launches within each condition. The first run was restricted to North Carolina or Georgia; the second was placed in CA-MTL-3. Both used the same frozen source, reported driver 595.112.07, and checked every output against the CPU oracle. The 288 launches across both runs include 32 warm-ups. [First verified bundle](../../results/kv-gather/evidence/) · [Second verified bundle](../../results/kv-gather-replica/evidence/)
+
+Batch 32 gave a different answer depending on the placement and layout. For scattered 8-token blocks, INT4 was slower on GPU 1 (1.007 versus 0.934 ns/token) and tied FP16 to three decimal places on GPU 2 (0.927 each). For contiguous 4,096-token blocks the ratio changed direction, from 0.993× to 1.041×. Reporting one average speedup across batches would hide both outcomes.
+
+The repeatable finding is specific: at batch 128, all eight within-device comparisons favored INT4, including its scale reads, unpacking and dense FP16 writes. Both devices showed larger gains with 8-token blocks. These repeated synthetic gathers in fixed condition order establish a kernel-level result on two GPUs. Measuring the effect on model decode requires an attention or serving workload. [Full timing and speedup table](../../results/kv-gather-replica/) · [Replay instructions](../kv-gather.md#two-gpu-comparison)
