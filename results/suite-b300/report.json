@@ -1,0 +1,1477 @@
+{
+  "schema": "hbm-suite/1",
+  "host": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "engine_sha256": "3e00cbc4eff7606d91ec9506af439708427af3a130b68ca4cdfaaf5df3dc3d5e",
+  "options": {
+    "sizes": [
+      4,
+      64,
+      256
+    ],
+    "tests": [
+      "read",
+      "write",
+      "copy",
+      "triad",
+      "stride32",
+      "gather",
+      "chase",
+      "h2d",
+      "d2h",
+      "d2d"
+    ],
+    "repeats": 5,
+    "device": 0,
+    "backend": "cuda"
+  },
+  "cells": [
+    {
+      "mib": 4,
+      "op": "read",
+      "samples": [
+        {
+          "op": "read",
+          "rep": 0,
+          "ns": 201312.005519867,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 1,
+          "ns": 9375.99968165159,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 2,
+          "ns": 8096.0001796484,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 3,
+          "ns": 7135.99985465407,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 4,
+          "ns": 7424.00018498302,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 5,
+          "ns": 7071.99983298779,
+          "units": 4194304,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 4,
+      "op": "write",
+      "samples": [
+        {
+          "op": "write",
+          "rep": 0,
+          "ns": 153119.996190071,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 1,
+          "ns": 11359.9998876452,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 2,
+          "ns": 9216.0003259778,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 3,
+          "ns": 9247.99963831902,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 4,
+          "ns": 7040.00005498528,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 5,
+          "ns": 7168.00009831786,
+          "units": 4194304,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 4,
+      "op": "copy",
+      "samples": [
+        {
+          "op": "copy",
+          "rep": 0,
+          "ns": 160607.993602753,
+          "units": 8388608,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 1,
+          "ns": 12160.0003913045,
+          "units": 8388608,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 2,
+          "ns": 11168.0002883077,
+          "units": 8388608,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 3,
+          "ns": 8960.00023931265,
+          "units": 8388608,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 4,
+          "ns": 9279.9998819828,
+          "units": 8388608,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 5,
+          "ns": 7327.99991965294,
+          "units": 8388608,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 4,
+      "op": "triad",
+      "samples": [
+        {
+          "op": "triad",
+          "rep": 0,
+          "ns": 162527.993321419,
+          "units": 12582912,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 1,
+          "ns": 12223.9999473095,
+          "units": 12582912,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 2,
+          "ns": 9184.00008231401,
+          "units": 12582912,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 3,
+          "ns": 8767.9997086525,
+          "units": 12582912,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 4,
+          "ns": 9216.0003259778,
+          "units": 12582912,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 5,
+          "ns": 7007.9998113215,
+          "units": 12582912,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 4,
+      "op": "stride32",
+      "samples": [
+        {
+          "op": "stride32",
+          "rep": 0,
+          "ns": 164864.003658295,
+          "units": 8388608,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 1,
+          "ns": 13984.0003103018,
+          "units": 8388608,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 2,
+          "ns": 11264.0000879765,
+          "units": 8388608,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 3,
+          "ns": 13279.9996063113,
+          "units": 8388608,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 4,
+          "ns": 10208.0004289746,
+          "units": 8388608,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 5,
+          "ns": 13151.9995629787,
+          "units": 8388608,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 4,
+      "op": "gather",
+      "samples": [
+        {
+          "op": "gather",
+          "rep": 0,
+          "ns": 168704.003095627,
+          "units": 12582912,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 1,
+          "ns": 13311.9998499751,
+          "units": 12582912,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 2,
+          "ns": 11231.9998443127,
+          "units": 12582912,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 3,
+          "ns": 10208.0004289746,
+          "units": 12582912,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 4,
+          "ns": 11264.0000879765,
+          "units": 12582912,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 5,
+          "ns": 12160.0003913045,
+          "units": 12582912,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 4,
+      "op": "chase",
+      "samples": [
+        {
+          "op": "chase",
+          "rep": 0,
+          "ns": 42581504.8217773,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 1,
+          "ns": 39348255.1574707,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 2,
+          "ns": 39346206.6650391,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 3,
+          "ns": 39352832.7941895,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 4,
+          "ns": 39353759.765625,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 5,
+          "ns": 39346015.9301758,
+          "units": 262143,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 4,
+      "op": "h2d",
+      "samples": [
+        {
+          "op": "h2d",
+          "rep": 0,
+          "ns": 98431.9970011711,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 1,
+          "ns": 94400.0035524368,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 2,
+          "ns": 93471.996486187,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 3,
+          "ns": 93280.0024747849,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 4,
+          "ns": 92288.002371788,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 5,
+          "ns": 93408.00344944,
+          "units": 4194304,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 4,
+      "op": "d2h",
+      "samples": [
+        {
+          "op": "d2h",
+          "rep": 0,
+          "ns": 117504.000663757,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 1,
+          "ns": 113311.998546124,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 2,
+          "ns": 111391.998827457,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 3,
+          "ns": 112415.999174118,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 4,
+          "ns": 112383.998930454,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 5,
+          "ns": 112351.99868679,
+          "units": 4194304,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 4,
+      "op": "d2d",
+      "samples": [
+        {
+          "op": "d2d",
+          "rep": 0,
+          "ns": 13248.0002939701,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 1,
+          "ns": 8063.99993598461,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 2,
+          "ns": 7232.00011998415,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 3,
+          "ns": 8224.00022298098,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 4,
+          "ns": 7135.99985465407,
+          "units": 4194304,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 5,
+          "ns": 7168.00009831786,
+          "units": 4194304,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 64,
+      "op": "read",
+      "samples": [
+        {
+          "op": "read",
+          "rep": 0,
+          "ns": 274399.995803833,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 1,
+          "ns": 37760.0006759167,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 2,
+          "ns": 24607.9992502928,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 3,
+          "ns": 25599.9993532896,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 4,
+          "ns": 24607.9992502928,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 5,
+          "ns": 25407.999753952,
+          "units": 67108864,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 64,
+      "op": "write",
+      "samples": [
+        {
+          "op": "write",
+          "rep": 0,
+          "ns": 181375.995278358,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 1,
+          "ns": 15487.9996553063,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 2,
+          "ns": 15359.9996119738,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 3,
+          "ns": 15328.0002996325,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 4,
+          "ns": 14303.9999529719,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 5,
+          "ns": 14336.0001966357,
+          "units": 67108864,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 64,
+      "op": "copy",
+      "samples": [
+        {
+          "op": "copy",
+          "rep": 0,
+          "ns": 237727.999687195,
+          "units": 134217728,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 1,
+          "ns": 62463.9987945557,
+          "units": 134217728,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 2,
+          "ns": 64479.9992442131,
+          "units": 134217728,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 3,
+          "ns": 62527.9992818832,
+          "units": 134217728,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 4,
+          "ns": 63519.9993848801,
+          "units": 134217728,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 5,
+          "ns": 63519.9993848801,
+          "units": 134217728,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 64,
+      "op": "triad",
+      "samples": [
+        {
+          "op": "triad",
+          "rep": 0,
+          "ns": 252896.010875702,
+          "units": 201326592,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 1,
+          "ns": 76831.9964408875,
+          "units": 201326592,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 2,
+          "ns": 78879.9971342087,
+          "units": 201326592,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 3,
+          "ns": 76800.0036478043,
+          "units": 201326592,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 4,
+          "ns": 75776.0033011436,
+          "units": 201326592,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 5,
+          "ns": 76863.9966845512,
+          "units": 201326592,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 64,
+      "op": "stride32",
+      "samples": [
+        {
+          "op": "stride32",
+          "rep": 0,
+          "ns": 275456.011295319,
+          "units": 134217728,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 1,
+          "ns": 105471.99845314,
+          "units": 134217728,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 2,
+          "ns": 105535.998940468,
+          "units": 134217728,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 3,
+          "ns": 105471.99845314,
+          "units": 134217728,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 4,
+          "ns": 103455.998003483,
+          "units": 134217728,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 5,
+          "ns": 103519.99849081,
+          "units": 134217728,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 64,
+      "op": "gather",
+      "samples": [
+        {
+          "op": "gather",
+          "rep": 0,
+          "ns": 318527.99654007,
+          "units": 201326592,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 1,
+          "ns": 136191.993951797,
+          "units": 201326592,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 2,
+          "ns": 137439.996004105,
+          "units": 201326592,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 3,
+          "ns": 136032.000184059,
+          "units": 201326592,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 4,
+          "ns": 137216.001749039,
+          "units": 201326592,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 5,
+          "ns": 136191.993951797,
+          "units": 201326592,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 64,
+      "op": "chase",
+      "samples": [
+        {
+          "op": "chase",
+          "rep": 0,
+          "ns": 59679744.720459,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 1,
+          "ns": 52151519.7753906,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 2,
+          "ns": 47852798.4619141,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 3,
+          "ns": 45515777.5878906,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 4,
+          "ns": 44109088.8977051,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 5,
+          "ns": 43431072.2351074,
+          "units": 262143,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 64,
+      "op": "h2d",
+      "samples": [
+        {
+          "op": "h2d",
+          "rep": 0,
+          "ns": 1224416.01753235,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 1,
+          "ns": 1228575.94490051,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 2,
+          "ns": 1228191.97177887,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 3,
+          "ns": 1226495.98121643,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 4,
+          "ns": 1227615.95249176,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 5,
+          "ns": 1227264.04666901,
+          "units": 67108864,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 64,
+      "op": "d2h",
+      "samples": [
+        {
+          "op": "d2h",
+          "rep": 0,
+          "ns": 1208448.05240631,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 1,
+          "ns": 1194815.99330902,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 2,
+          "ns": 1205728.05404663,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 3,
+          "ns": 1206624.03106689,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 4,
+          "ns": 1245535.96973419,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 5,
+          "ns": 1207231.9984436,
+          "units": 67108864,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 64,
+      "op": "d2d",
+      "samples": [
+        {
+          "op": "d2d",
+          "rep": 0,
+          "ns": 25599.9993532896,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 1,
+          "ns": 25536.0007286072,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 2,
+          "ns": 25407.999753952,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 3,
+          "ns": 25599.9993532896,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 4,
+          "ns": 25439.9999976158,
+          "units": 67108864,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 5,
+          "ns": 25439.9999976158,
+          "units": 67108864,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 256,
+      "op": "read",
+      "samples": [
+        {
+          "op": "read",
+          "rep": 0,
+          "ns": 489535.987377167,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 1,
+          "ns": 205247.99823761,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 2,
+          "ns": 202751.994132996,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 3,
+          "ns": 201823.994517326,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 4,
+          "ns": 202496.007084846,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "read",
+          "rep": 5,
+          "ns": 203648.000955582,
+          "units": 268435456,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 256,
+      "op": "write",
+      "samples": [
+        {
+          "op": "write",
+          "rep": 0,
+          "ns": 228351.99534893,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 1,
+          "ns": 48160.0016355515,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 2,
+          "ns": 47871.9994425774,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 3,
+          "ns": 46112.0009422302,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 4,
+          "ns": 46112.0009422302,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "write",
+          "rep": 5,
+          "ns": 48255.9986412525,
+          "units": 268435456,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 256,
+      "op": "copy",
+      "samples": [
+        {
+          "op": "copy",
+          "rep": 0,
+          "ns": 420928.001403809,
+          "units": 536870912,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 1,
+          "ns": 236671.99909687,
+          "units": 536870912,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 2,
+          "ns": 237599.99871254,
+          "units": 536870912,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 3,
+          "ns": 236320.003867149,
+          "units": 536870912,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 4,
+          "ns": 236415.99714756,
+          "units": 536870912,
+          "correct": true
+        },
+        {
+          "op": "copy",
+          "rep": 5,
+          "ns": 235520.005226135,
+          "units": 536870912,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 256,
+      "op": "triad",
+      "samples": [
+        {
+          "op": "triad",
+          "rep": 0,
+          "ns": 459839.999675751,
+          "units": 805306368,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 1,
+          "ns": 275487.989187241,
+          "units": 805306368,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 2,
+          "ns": 277503.997087479,
+          "units": 805306368,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 3,
+          "ns": 273440.003395081,
+          "units": 805306368,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 4,
+          "ns": 273407.995700836,
+          "units": 805306368,
+          "correct": true
+        },
+        {
+          "op": "triad",
+          "rep": 5,
+          "ns": 272448.003292084,
+          "units": 805306368,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 256,
+      "op": "stride32",
+      "samples": [
+        {
+          "op": "stride32",
+          "rep": 0,
+          "ns": 1198079.94365692,
+          "units": 536870912,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 1,
+          "ns": 1016800.0459671,
+          "units": 536870912,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 2,
+          "ns": 997632.026672363,
+          "units": 536870912,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 3,
+          "ns": 992287.993431091,
+          "units": 536870912,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 4,
+          "ns": 1026975.98934174,
+          "units": 536870912,
+          "correct": true
+        },
+        {
+          "op": "stride32",
+          "rep": 5,
+          "ns": 992287.993431091,
+          "units": 536870912,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 256,
+      "op": "gather",
+      "samples": [
+        {
+          "op": "gather",
+          "rep": 0,
+          "ns": 1320960.04486084,
+          "units": 805306368,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 1,
+          "ns": 1115136.02733612,
+          "units": 805306368,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 2,
+          "ns": 1112992.04826355,
+          "units": 805306368,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 3,
+          "ns": 1113088.01174164,
+          "units": 805306368,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 4,
+          "ns": 1114879.96578217,
+          "units": 805306368,
+          "correct": true
+        },
+        {
+          "op": "gather",
+          "rep": 5,
+          "ns": 1127488.01708221,
+          "units": 805306368,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 256,
+      "op": "chase",
+      "samples": [
+        {
+          "op": "chase",
+          "rep": 0,
+          "ns": 88731933.59375,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 1,
+          "ns": 88469184.8754883,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 2,
+          "ns": 88323745.7275391,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 3,
+          "ns": 88255584.7167969,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 4,
+          "ns": 88206977.8442383,
+          "units": 262143,
+          "correct": true
+        },
+        {
+          "op": "chase",
+          "rep": 5,
+          "ns": 88077438.3544922,
+          "units": 262143,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 256,
+      "op": "h2d",
+      "samples": [
+        {
+          "op": "h2d",
+          "rep": 0,
+          "ns": 4845695.97244263,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 1,
+          "ns": 4835103.98864746,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 2,
+          "ns": 4844575.88195801,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 3,
+          "ns": 4835552.21557617,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 4,
+          "ns": 4835807.80029297,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "h2d",
+          "rep": 5,
+          "ns": 4841983.79516602,
+          "units": 268435456,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 256,
+      "op": "d2h",
+      "samples": [
+        {
+          "op": "d2h",
+          "rep": 0,
+          "ns": 4730688.09509277,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 1,
+          "ns": 4733151.91268921,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 2,
+          "ns": 4777088.1652832,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 3,
+          "ns": 4725376.12915039,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 4,
+          "ns": 4724736.21368408,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "d2h",
+          "rep": 5,
+          "ns": 4757343.76907349,
+          "units": 268435456,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "mib": 256,
+      "op": "d2d",
+      "samples": [
+        {
+          "op": "d2d",
+          "rep": 0,
+          "ns": 91168.001294136,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 1,
+          "ns": 89088.000357151,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 2,
+          "ns": 89056.0001134872,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 3,
+          "ns": 88895.9988951683,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 4,
+          "ns": 89088.000357151,
+          "units": 268435456,
+          "correct": true
+        },
+        {
+          "op": "d2d",
+          "rep": 5,
+          "ns": 88064.0000104904,
+          "units": 268435456,
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "hardware": {
+    "device": "NVIDIA B300 SXM6 AC",
+    "backend": "cuda",
+    "sm": 103,
+    "l2_bytes": 132644864,
+    "workers": 151552
+  }
+}

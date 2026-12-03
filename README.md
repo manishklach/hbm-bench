@@ -142,4 +142,6 @@ The median second/first format-position ratio was 0.999 for single launches and 
 
 ![Single versus grouped B300 FP16 and INT4 gather times at both batches, layouts and block sizes](docs/blog/b300-kv-diagnostic.png)
 
+[B300 SXM6 AC and H200 comparison](results/suite-b300/) pairs all ten workloads at each size and links both verified reports.
+
 [Verified H200 suite run](results/suite-h200/) covers every CUDA workload and all three transfer directions at 4, 64 and 256 MiB per array.
