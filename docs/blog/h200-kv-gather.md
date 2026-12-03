@@ -70,3 +70,21 @@ Dropping repeat 1, or independently dropping each GPU's slowest launch, also lef
 Both B300s used the same benchmark and protocol hashes, native sm_103 build target, CUDA compiler 13.0.88 and driver 595.112.07. The event window covers the gather kernel. The destination poison, CPU copy-back and reference check are outside the window, and they separate successive launches. Placement-specific clock or power behavior is a possible explanation for the changing times. These bundles contain no synchronized SM or memory clocks, power, thermal, utilization or co-tenant measurements to test it. Fixed condition order also confounds elapsed run time with batch and workload. The evidence supports a persistent placement difference plus an early-repeat effect at batch 128; its physical cause remains unresolved.
 
 [H200 #1 bundle](../../results/kv-gather/evidence/) · [H200 #2 bundle](../../results/kv-gather-replica/evidence/) · [B300 #1 bundle](../../results/kv-gather-b300/evidence/) · [B300 #2 bundle](../../results/kv-gather-b300-replica/evidence/)
+
+## Balanced B300 diagnostic
+
+At batch 32 with scattered 4,096-token blocks, a single-launch window gave INT4 a 1.070× speedup. With 256 consecutive launches per window, FP16 and INT4 both took 0.621 ns per gathered row. The same pattern held across layouts: at batch 32 the single-window FP16/INT4 time ratios spanned 0.969–1.070, while grouped ratios spanned 0.998–1.001. At batch 128, grouped ratios were 1.000–1.005. The format difference was small compared with the change caused by grouping.
+
+![Single and grouped FP16 and INT4 ns per gathered row across batches, layouts and block sizes, with observed repeat ranges](b300-kv-diagnostic.png)
+
+Each marker is the median of eight windows after warm-up. Whiskers span the minimum and maximum. Grouped times divide the event duration by 256 launches and by the gathered rows per launch. Those 256 kernels reuse the same requests and destination. Grouping changes launch spacing, cache reuse and the share of startup costs in the measurement. The measured difference includes all three effects. [Full timing table](../../results/kv-diagnostic/)
+
+### Did the second format get an advantage?
+
+Both formats stayed resident. FP16 ran first in four measured rounds and INT4 ran first in the other four. The order of the single and grouped windows also rotated. For each format, batch, layout and block size, we divided its median time when second by its median time when first. Across those 16 ratios, the single-launch median was 0.999, with individual ratios from 0.970 to 1.047. Grouped windows gave a median of 1.000 and a range of 0.999–1.000 at three decimals. The single-window order effects varied in direction, and grouped timings showed little sensitivity to order on this allocation.
+
+### Did device behavior change over the sweep?
+
+A 256 MiB device-to-device COPY bracketed the gather experiment. The single-transfer median was 5,422 GB/s before and 5,405 after. With 32 transfers per window it was 6,435 GB/s before and 6,441 after. These effective read-plus-write rates differed by less than 0.4% across the sweep for each control. That supports comparable COPY throughput at the two observation points.
+
+NVML snapshots before and after measured windows recorded 2,032 MHz SM, 3,996 MHz memory, GPU temperature of 28–31 °C, HBM temperature of 28–29 °C and board power of 199.5–283.8 W. These readings cannot resolve power or clock excursions within a microsecond-scale launch. The run supports a sustained FP16/INT4 near-tie on this B300. It cannot establish the cause of the earlier placement gap. [Verified diagnostic bundle](../../results/kv-diagnostic/evidence/) · [Replay guide](../kv-gather.md#balanced-b300-diagnostic)
