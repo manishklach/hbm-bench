@@ -135,3 +135,5 @@ At batch 128 with scattered 8-token blocks, B300 took 0.609 ns per gathered KV r
 The median second/first format-position ratio was 0.999 for single launches and 1.000 for grouped windows. Grouped COPY measured 6,435 GB/s before gather and 6,441 GB/s afterward. Bracketing readings showed 2,032 MHz SM and 3,996 MHz memory throughout the measured windows' endpoints. [Technical analysis and figure](docs/blog/h200-kv-gather.md#balanced-b300-diagnostic) · [Replay guide](docs/kv-gather.md#balanced-b300-diagnostic) · [Verified diagnostic bundle](results/kv-diagnostic/evidence/)
 
 ![Single versus grouped B300 FP16 and INT4 gather times at both batches, layouts and block sizes](docs/blog/b300-kv-diagnostic.png)
+
+[Verified H200 suite run](results/suite-h200/) covers every CUDA workload and all three transfer directions at 4, 64 and 256 MiB per array.

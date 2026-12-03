@@ -15,3 +15,4 @@ results/kv-gather-replica/evidence/** -text
 results/kv-gather-b300/evidence/** -text
 results/kv-gather-b300-replica/evidence/** -text
 results/kv-diagnostic/evidence/** -text
+results/suite-h200/report.json -text
