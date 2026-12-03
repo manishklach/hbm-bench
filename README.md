@@ -94,4 +94,4 @@ The fine sweep gained **35.2 ns/load** between the two widths that divide the bu
 
 ## KV gather
 
-The [frozen KV gather protocol](kv_gather/PROTOCOL.md) compares contiguous and scattered block placement for FP16 and packed signed INT4, including scale reads, dequantization and dense FP16 output. The runner checks every output against a CPU reference and reports ns per gathered KV token plus logical byte accounting. Local CPU checks passed; GPU measurements are pending.
+The [frozen KV gather protocol](kv_gather/PROTOCOL.md) compares contiguous and scattered block placement for FP16 and packed signed INT4, including scale reads, dequantization and dense FP16 output. The runner checks every output against a CPU reference and reports ns per gathered KV token plus logical byte accounting. On one H200, INT4 showed a 1.03-1.11x median gather speedup at batch 128 and mixed results at batch 32. [Verified comparison and raw timings](results/kv-gather/)
