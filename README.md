@@ -16,6 +16,12 @@ python hbm.py verify baseline.json
 Each row reports the median and observed range. Save a second run and use `python hbm.py compare baseline.json candidate.json` to see per-test speedups. A single-thread CPU build also runs on machines without CUDA. [CPU and Windows builds, test definitions and CLI guide](docs/suite.md)
 
 
+## Full H200 suite results
+
+All ten CUDA workloads passed at 4, 64 and 256 MiB per array. At 256 MiB, integer COPY reached 2,061 effective GB/s and stride-32 reached 450 GB/s. The dependent chase took 331.3 ns/load. Pinned host-to-device and device-to-host transfers reached 55.21 and 54.97 payload GB/s, respectively. [All workloads, graphs and medians](docs/blog/h200-suite.md) | [Replay guide](docs/suite.md#replay-the-full-h200-suite) | [Verified JSON report](results/suite-h200/report.json)
+
+## Earlier thermal trial
+
 On one H200 at an observed 3,201 MHz memory clock, COPY sustained 3,865.1–3,867.6 effective GB/s over 44–47 °C HBM, and TRIAD sustained 4,142.7–4,146.1 GB/s over 50–52 °C. Each range covers seven matched long-window repeats. The external-reference comparison still failed its 5% gate. [Technical blog and graphs](docs/blog/h200-at-fixed-clock.md) · [Replay guide](docs/thermal-replay.md) · [Verified bundle](results/thermal/evidence/)
 
 ## Frozen pilot protocol

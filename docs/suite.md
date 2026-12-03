@@ -53,3 +53,16 @@ Reports preserve raw durations, byte or load counts, validation flags, backend, 
 ## Relationship to the research protocols
 
 This is a general-purpose measurement path. Its integer, scalar copy and triad use a different workload from the frozen FP32 vector H200 pilot. Use the original protocols to reproduce published HBM ceiling comparisons, NVML telemetry, dense KV gather or fine-grained locality studies. [Frozen pilot](../README.md#frozen-pilot-protocol) · [KV gather](../kv_gather/PROTOCOL.md) · [Pointer chase](pointer-chase.md)
+
+## Replay the full H200 suite
+
+From the repository root, verify the 30 conditions and regenerate the figures with:
+
+~~~sh
+python hbm.py verify results/suite-h200/report.json
+python suite/plot_h200.py
+~~~
+
+The verifier uses the Python standard library. The figure script additionally requires Matplotlib. It checks the report SHA-256 and recorded engine hash against the acquisition inventory, excludes repeat zero and plots median and min–max over five measured samples per cell. Each kernel rate divides accounted bytes by duration in ns; the latency test divides duration by the number of dependent loads. Transfer rates count payload once. The script also prints the median table.
+
+To acquire the same test matrix after building the suite, run `python hbm.py run --backend cuda --sizes 4,64,256 --repeats 5 --tests read,write,copy,triad,stride32,gather,chase,h2d,d2h,d2d --output h200-run.json`. [Technical blog and all three figures](blog/h200-suite.md) · [Verified JSON](../results/suite-h200/report.json) · [Acquisition details](../results/suite-h200/)
