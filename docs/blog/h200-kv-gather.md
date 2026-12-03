@@ -27,3 +27,17 @@ All panels share a vertical scale. Points are medians and whiskers span eight ti
 Batch 32 gave a different answer depending on the placement and layout. For scattered 8-token blocks, INT4 was slower on GPU 1 (1.007 versus 0.934 ns/token) and tied FP16 to three decimal places on GPU 2 (0.927 each). For contiguous 4,096-token blocks the ratio changed direction, from 0.993× to 1.041×. Reporting one average speedup across batches would hide both outcomes.
 
 The repeatable finding is specific: at batch 128, all eight within-device comparisons favored INT4, including its scale reads, unpacking and dense FP16 writes. Both devices showed larger gains with 8-token blocks. These repeated synthetic gathers in fixed condition order establish a kernel-level result on two GPUs. Measuring the effect on model decode requires an attention or serving workload. [Full timing and speedup table](../../results/kv-gather-replica/) · [Replay instructions](../kv-gather.md#two-gpu-comparison)
+
+## Does the batch-128 advantage carry over to B300?
+
+On one B300 SXM6 AC, the answer was a practical tie. Consider the configuration where INT4 helped both H200s most: batch 128 with scattered 8-token blocks. The first H200 went from 0.788 to 0.707 ns/token when switching from FP16 to INT4, and the second went from 0.811 to 0.720. The B300 already took 0.609 with FP16 and measured 0.609 with INT4. The B300 had the lowest median for **both** formats in all four batch-128 cells.
+
+![FP16 and INT4 gather time in ns per KV row, with H200 1, H200 2 and B300 in rows and batches 32 and 128 in columns. Each panel shows both layouts and both block sizes.](b300-h200-kv-gather.png)
+
+Points are medians and whiskers span eight timed launches after warm-up. All six panels share a vertical scale. Across the four batch-128 pairs on B300, the FP16-to-INT4 median time ratio ranged from 1.000× to 1.002× to three decimals. The eight-launch ranges overlapped in every pair. The tie describes the medians: for contiguous 4,096-token blocks, one FP16 timing reached 1.031 ns/token even though the median was 0.609. At batch 32, contiguous placement favored FP16 for both block sizes, while scattered placement slightly favored INT4. All four batch-32 repeat ranges overlapped too. [Timing table and repeat ranges](../../results/kv-gather-b300/)
+
+### Why smaller input can produce the same gather time
+
+Both paths gather the same 65,536 rows per batch-128 launch and materialize 32 MiB of dense FP16 output. Packing reduces the input payload per launch from 32 MiB to 8 MiB, but INT4 also reads scales and unpacks and rescales the values. The clock covers that entire kernel. On B300 the input reduction delivered essentially no net change in median elapsed time. A shared cost such as output writes could limit the gain, or dequantization could offset part of it. This run collected neither physical DRAM byte counts nor instruction-level timing, so it cannot distinguish those mechanisms.
+
+All three runs used matching kernel and protocol source hashes and driver 595.112.07. The H200s were compiled for sm_90 and the B300 for sm_103. These repeated synthetic gathers measure time per materialized KV row on two H200 allocations and one B300 allocation. [H200 #1 evidence](../../results/kv-gather/evidence/) · [H200 #2 evidence](../../results/kv-gather-replica/evidence/) · [B300 evidence](../../results/kv-gather-b300/evidence/)
