@@ -39,6 +39,8 @@ def summarize(rows):
 
 def verify(folder):
     names = {"windows.ndjson", "device.csv", "compiler.txt", "revision.txt", "source.sha256"}
+    if (folder/"build-arch.txt").exists():
+        names.add("build-arch.txt")
     require({p.name for p in folder.iterdir()} == names | {"SHA256SUMS"}, "bundle inventory")
     for line in (folder/"SHA256SUMS").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
