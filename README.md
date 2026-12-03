@@ -1,6 +1,20 @@
 # HBM Bench
 
-A standalone CUDA benchmark for effective device-memory bandwidth. Its first H200 pilot measures COPY and TRIAD across working-set sizes and compares known payload throughput with NVML GPU Performance Monitoring (GPM) over different timing windows.
+A native memory benchmark suite for CUDA GPUs and CPUs, with reproducible HBM (High Bandwidth Memory) experiments on NVIDIA GPUs.
+
+## Run HBM Bench
+
+Build the native suite, then run one command to measure read, write, copy, triad, strided access, random gather and dependent-load latency across working-set sizes. Opt in to pinned host transfers and device-to-device COPY with `--tests h2d,d2h,d2d`.
+
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=native
+cmake --build build --config Release
+python hbm.py run --output baseline.json
+python hbm.py verify baseline.json
+~~~
+
+Each row reports the median and observed range. Save a second run and use `python hbm.py compare baseline.json candidate.json` to see per-test speedups. A single-thread CPU build also runs on machines without CUDA. [CPU and Windows builds, test definitions and CLI guide](docs/suite.md)
+
 
 On one H200 at an observed 3,201 MHz memory clock, COPY sustained 3,865.1–3,867.6 effective GB/s over 44–47 °C HBM, and TRIAD sustained 4,142.7–4,146.1 GB/s over 50–52 °C. Each range covers seven matched long-window repeats. The external-reference comparison still failed its 5% gate. [Technical blog and graphs](docs/blog/h200-at-fixed-clock.md) · [Replay guide](docs/thermal-replay.md) · [Verified bundle](results/thermal/evidence/)
 

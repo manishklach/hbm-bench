@@ -1,0 +1,55 @@
+# Running the memory benchmark suite
+
+The suite runs on a user-selected CUDA device or on one CPU thread. It prints one row per working-set size and workload. Select the CPU backend explicitly to measure host memory. CUDA initialization failures stop the run. All reported bandwidth is decimal GB/s; sizes are binary MiB **per array**.
+
+## Build once
+
+Use Python 3.8+, CMake 3.24+, a C++17 compiler and, for the GPU engine, a compatible CUDA toolkit and driver. From the repository root on a CUDA machine:
+
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=native
+cmake --build build --config Release
+python hbm.py run --output baseline.json
+~~~
+
+For a toolkit-only build specify the target explicitly, e.g. `-DCMAKE_CUDA_ARCHITECTURES=90` for H200 or `103` for B300. For both use `"-DCMAKE_CUDA_ARCHITECTURES=90;103"` with a toolkit that supports both. On Windows run in the x64 Visual Studio developer prompt; add `-G Ninja` if the Visual Studio CUDA build integration is unavailable. Use a fresh build directory when changing generators.
+
+For CPU-only machines:
+
+~~~sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHBM_ENABLE_CUDA=OFF
+cmake --build build --config Release
+python hbm.py run --backend cpu --sizes 1,8,64 --output cpu.json
+~~~
+
+## Run, replay, compare
+
+~~~sh
+python hbm.py list
+python hbm.py run --device 0 --sizes 4,64,256 --tests read,write,copy,triad,stride32,gather,chase --repeats 8 --output baseline-a.json
+python hbm.py run --device 0 --sizes 4,64,256 --tests read,write,copy,triad,stride32,gather,chase --repeats 8 --output candidate-a.json
+python hbm.py verify baseline-a.json
+python hbm.py compare baseline-a.json candidate-a.json
+python hbm.py run --device 0 --sizes 1,16,128 --tests h2d,d2h,d2d --output transfers.json
+~~~
+
+Output filenames must be new. With no output path the runner prints the table. Set `--engine PATH` for a nondefault build location. The default suite tests seven workload types at 4, 64 and 256 MiB with five measured repetitions per cell. Use `--sizes` to sweep below and above the cache capacity of interest. Each cell runs in its own process. The general bandwidth runner allocates four device arrays plus host setup, validation and result buffers; allow up to six times the requested array size in host memory. Start small if memory is limited.
+
+| Workload | Operation and timed units |
+|---|---|
+| read | Sequential 32-bit input with per-worker modular sums. Count 4 input bytes per element; checksum writes excluded from byte accounting. |
+| write | Store each index as a 32-bit value. Count 4 bytes per element. |
+| copy | Sequential array copy. Count 8 bytes per element, read plus write. |
+| triad | Unsigned 32-bit A + 3 × B modulo 2³². Count 12 bytes per element. |
+| stride32 | Read every 32nd word, then the next residue class; visit each word once and write sequentially. Count 8 bytes per element. |
+| gather | Read one permutation index and one indexed input word, then write one output word. Count 12 logical bytes per element. |
+| chase | Follow one dependent chain in a seeded randomized cycle of 4-byte nodes. Each repeat advances its start and follows up to 262,143 links. Report ns/load including loop and amortized kernel overhead. |
+| h2d / d2h / d2d | CUDA asynchronous copies, page-locked host endpoints for host transfers. Count the payload once per transfer. The D2D metric therefore uses a different byte convention from the copy kernel. |
+
+GPU streaming uses 256 threads/block and up to four blocks per SM. The chase uses one thread. CPU tests use one optimized native thread. Timers cover the kernel or transfer via CUDA events, or the host loop via a monotonic clock. Allocation, poisoning, host transfers for validation and comparisons are outside timing. Each warm-up and measured result is checked, including all destination words for writes, copies, gathers and triads, per-worker sums for reads and the independently determined endpoint for chase.
+
+Reports preserve raw durations, byte or load counts, validation flags, backend, device, engine hash and configuration. Verification checks completeness and accounting, and recomputes median and observed ranges excluding warm-up. Comparison requires matching workloads, sizes, backend and repeat count; ratios above one always mean faster. For publishable comparisons also match source/compiler options, host placement, competing workloads and clock policy. JSON replay checks the recorded measurements and cannot independently prove physical traffic. Logical bandwidth includes cache hits. The host engine measures single-thread performance and has no NUMA or CPU-affinity pinning.
+
+## Relationship to the research protocols
+
+This is a general-purpose measurement path. Its integer, scalar copy and triad use a different workload from the frozen FP32 vector H200 pilot. Use the original protocols to reproduce published HBM ceiling comparisons, NVML telemetry, dense KV gather or fine-grained locality studies. [Frozen pilot](../README.md#frozen-pilot-protocol) · [KV gather](../kv_gather/PROTOCOL.md) · [Pointer chase](pointer-chase.md)
