@@ -11,3 +11,4 @@ results/region-sweep/evidence/** -text
 results/interleave/evidence/** -text
 results/interleave-fine/evidence/** -text
 results/kv-gather/evidence/** -text
+results/kv-gather-replica/evidence/** -text

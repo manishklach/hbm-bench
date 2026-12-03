@@ -99,3 +99,5 @@ The [frozen KV gather protocol](kv_gather/PROTOCOL.md) compares contiguous and s
 At batch 128, the 8-token block speedups were 1.10× for contiguous and 1.11× for scattered placement. At batch 32 all matched repeat ranges overlapped. Each point below counts dequantization and dense FP16 writes and reports time per gathered row across the batch. [Technical blog](docs/blog/h200-kv-gather.md) · [Replay guide](docs/kv-gather.md) · [Verified bundle](results/kv-gather/evidence/)
 
 ![H200 KV gather FP16 and INT4 medians and repeat ranges for all 16 conditions](docs/blog/h200-kv-gather.png)
+
+[Second H200 replication](results/kv-gather-replica/) reproduced the batch-128 INT4 advantage across all four comparisons, with 1.117-1.125x speedup on 8-token blocks and 1.040-1.045x on 4,096-token blocks.
