@@ -111,3 +111,5 @@ At batch 32, the first GPU's slowdown for scattered 8-token INT4 blocks became a
 At batch 128 with scattered 8-token blocks, B300 took 0.609 ns per gathered KV row for both FP16 and INT4. The corresponding H200 pairs were 0.788/0.707 and 0.811/0.720. Each kernel writes the same dense FP16 output, and the INT4 timing includes dequantization. [Technical analysis](docs/blog/h200-kv-gather.md#does-the-batch-128-advantage-carry-over-to-b300) · [Replay guide](docs/kv-gather.md#three-gpu-comparison) · [H200 #1 bundle](results/kv-gather/evidence/) · [H200 #2 bundle](results/kv-gather-replica/evidence/) · [B300 bundle](results/kv-gather-b300/evidence/)
 
 ![FP16 and INT4 latency per gathered KV row on B300 and both H200s, across both batches, layouts and block sizes](docs/blog/b300-h200-kv-gather.png)
+
+[Second B300 and four-GPU comparison](results/kv-gather-b300-replica/) shows batch-128 FP16/INT4 median time ratios of 0.961-1.017 on the second B300. The first B300's near-identical medians did not fully reproduce; neither showed the consistent batch-128 INT4 gain seen on both H200s.
