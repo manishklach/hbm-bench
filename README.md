@@ -91,3 +91,7 @@ The largest increase between adjacent doublings was **34.1 ns/load**, from 259.0
 The fine sweep gained **35.2 ns/load** between the two widths that divide the buffer evenly. Intermediate measurements include shorter final groups. The 12,288-region configuration, for example, spends one quarter of its node visits in a group of 8,192. [Technical blog](docs/blog/h200-pointer-chase.md#fine-interleave-results) · [Replay guide](docs/pointer-chase.md#fine-interleave-sweep) · [Verified bundle](results/interleave-fine/evidence/)
 
 ![Fine H200 interleave sweep at 128 MiB with repeat ranges and local and random controls](docs/blog/h200-interleave-fine.png)
+
+## KV gather
+
+The [frozen KV gather protocol](kv_gather/PROTOCOL.md) compares contiguous and scattered block placement for FP16 and packed signed INT4, including scale reads, dequantization and dense FP16 output. The runner checks every output against a CPU reference and reports ns per gathered KV token plus logical byte accounting. Local CPU checks passed; GPU measurements are pending.
