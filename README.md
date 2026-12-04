@@ -16,6 +16,10 @@ python hbm.py verify baseline.json
 Each row reports the median and observed range. Save a second run and use `python hbm.py compare baseline.json candidate.json` to see per-test speedups. A single-thread CPU build also runs on machines without CUDA. [CPU and Windows builds, test definitions and CLI guide](docs/suite.md)
 
 
+## B300 SXM6 AC compared with H200
+
+At 64 MiB the dependent chase took 173.63 ns/load on B300 and 250.03 on H200. At 256 MiB their latencies were within 2%, while B300 gather and device-to-device throughput were 43% and 47% higher. Both placements ran all ten workloads at 4, 64 and 256 MiB. [Technical blog and graphs](docs/blog/b300-h200-suite.md) · [Replay guide](docs/suite.md#compare-the-b300-sxm6-ac-and-h200) · [Verified B300 JSON](results/suite-b300/report.json) · [Verified H200 JSON](results/suite-h200/report.json)
+
 ## Full H200 suite results
 
 All ten CUDA workloads passed at 4, 64 and 256 MiB per array. At 256 MiB, integer COPY reached 2,061 effective GB/s and stride-32 reached 450 GB/s. The dependent chase took 331.3 ns/load. Pinned host-to-device and device-to-host transfers reached 55.21 and 54.97 payload GB/s, respectively. [All workloads, graphs and medians](docs/blog/h200-suite.md) | [Replay guide](docs/suite.md#replay-the-full-h200-suite) | [Verified JSON report](results/suite-h200/report.json)

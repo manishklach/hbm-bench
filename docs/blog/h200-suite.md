@@ -38,3 +38,5 @@ At 4 MiB, pinned host-to-device transfer reached 50.78 GB/s and the reverse dire
 | Device to device | GB/s | 582.54 | 1,837.99 | 2,044.51 |
 
 All 180 samples passed their acquisition-time correctness checks. Replay validates the recorded checks, sample counts, durations and byte or load accounting. This run covers one allocation. [Full repeat ranges](../../results/suite-h200/) · [Report and figure replay](../suite.md#replay-the-full-h200-suite)
+
+The same suite was subsequently run on a B300 SXM6 AC. [Paired bandwidth, latency and transfer figures](b300-h200-suite.md)

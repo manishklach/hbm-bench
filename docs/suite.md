@@ -66,3 +66,16 @@ python suite/plot_h200.py
 The verifier uses the Python standard library. The figure script additionally requires Matplotlib. It checks the report SHA-256 and recorded engine hash against the acquisition inventory, excludes repeat zero and plots median and min–max over five measured samples per cell. Each kernel rate divides accounted bytes by duration in ns; the latency test divides duration by the number of dependent loads. Transfer rates count payload once. The script also prints the median table.
 
 To acquire the same test matrix after building the suite, run `python hbm.py run --backend cuda --sizes 4,64,256 --repeats 5 --tests read,write,copy,triad,stride32,gather,chase,h2d,d2h,d2d --output h200-run.json`. [Technical blog and all three figures](blog/h200-suite.md) · [Verified JSON](../results/suite-h200/report.json) · [Acquisition details](../results/suite-h200/)
+
+## Compare the B300 SXM6 AC and H200
+
+Both archived runs cover six bandwidth kernels, a dependent pointer chase and three transfers at 4, 64 and 256 MiB per array. At 64 MiB the B300 chase median was 31% lower. At 256 MiB the largest transfer difference was device-to-device, with the B300 moving 47% more payload per second. [Technical blog and figures](blog/b300-h200-suite.md) · [All medians](../results/suite-b300/README.md) · [H200 JSON](../results/suite-h200/report.json) · [B300 JSON](../results/suite-b300/report.json)
+
+Replay from the repository root. The figure script requires Matplotlib and checks both acquisition hashes before plotting medians and observed repeat ranges.
+
+~~~sh
+python hbm.py verify results/suite-h200/report.json
+python hbm.py verify results/suite-b300/report.json
+python hbm.py compare results/suite-h200/report.json results/suite-b300/report.json
+python suite/plot_b300_h200.py
+~~~
