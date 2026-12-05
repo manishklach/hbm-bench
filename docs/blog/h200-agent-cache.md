@@ -161,3 +161,34 @@ A partial hit recovers the consecutive KV blocks at the beginning of the prior h
 This distinction explains why the same “partial” label covers very different amounts of work. It also helps interpret the overall tail: 1,007 private returns missed completely, while every shared return reused at least the common prefix. The two class-conditional latency distributions describe different sets of turns.
 
 The private full and partial classes have only three and fourteen observations respectively; their p99 is the observed maximum. The arms ran once on one H200 with private first. The larger overall sample resolves the upper tail within this trace, while variation across placements remains unmeasured. [Replay instructions](../suite.md#replay-the-long-h200-tail-trial)
+
+## Long 4K tail replication on B300 SXM6 AC and H200
+
+On B300 SXM6 AC, sharing the initial 4,096 tokens reduced p99 resumed time to first token (TTFT) from **11.939 to 3.849 ms**. On H200 it fell from **10.227 to 3.354 ms**. In both placements the upper tail changed for the same practical reason: almost every private return had to rebuild its whole prefix, while every shared return could recover at least its common starting context. [Verified B300 JSON](../../results/long-tail-b300/report.json) · [Verified H200 JSON](../../results/long-tail-h200/report.json)
+
+![Percentiles of resumed TTFT by hit class, H200 on the left and B300 on the right. Each panel gives private and shared counts. Shared misses have no observations.](../../results/long-tail-b300/paired-hit-class-tails.png)
+
+Columns share a vertical scale within each row. The full-hit row has a finer scale so its sub-millisecond timings remain legible. Counts are returns per layout on each GPU. The twelve-session sweep earlier in this article had 48 returns per arm; this trial measured 1,024.
+
+### What was paired
+
+Each GPU ran the same seeded decoder, PyTorch build, session schedule and fresh suffix tokens. The 256 sessions each issued an initial request and four returns. Both layouts retained 2 MiB of GPU KV and 4 MiB of pinned host KV. Shared sessions began with the same prefix; private sessions began with independent prefixes. The verifier matched the tier and recomputation counts on all 2,560 requests per placement. The percentile calculation excludes the 512 initial requests and times host lookup through delivery of the first greedy token.
+
+| Layout | Hit class | Returns | Sessions | H200 p50 / p95 / p99 ms | B300 p50 / p95 / p99 ms |
+|---|---|---:|---:|---:|---:|
+| Private | all | 1024 | 256 | 8.863 / 10.180 / 10.227 | 10.425 / 11.761 / 11.939 |
+| Private | full | 3 | 3 | 0.843 / 0.892 / 0.892 | 0.962 / 0.979 / 0.979 |
+| Private | partial | 14 | 14 | 8.378 / 9.135 / 9.135 | 9.403 / 10.472 / 10.472 |
+| Private | miss | 1007 | 256 | 8.960 / 10.181 / 10.227 | 10.458 / 11.768 / 11.939 |
+| Shared | all | 1024 | 256 | 1.991 / 3.339 / 3.354 | 2.282 / 3.723 / 3.849 |
+| Shared | full | 31 | 28 | 0.767 / 0.840 / 0.841 | 0.864 / 0.988 / 0.994 |
+| Shared | partial | 993 | 256 | 2.049 / 3.340 / 3.354 | 2.425 / 3.724 / 3.850 |
+| Shared | miss | 0 | 0 | — | — |
+
+### Why a partial hit mattered at p99
+
+The cache restores consecutive blocks from the start of the prior history. Once a block is missing, the decoder recomputes the remaining suffix. Among the 993 shared partial hits, 981 recovered exactly 16 blocks. At 256 tokens per block, those returns retained the entire 4K common prefix and still needed to rebuild later session history. The 14 private partial hits recovered only three to seven blocks each. This difference in recovered work helps explain why partial-hit p99 on B300 was 3.850 ms with sharing and 10.472 ms with private prefixes. The two groups contain different turns.
+
+A shared miss has no latency estimate because its sample count is zero. For the private full-hit and partial-hit groups, nearest-rank p99 selects the single slowest return among three and fourteen observations respectively. Overall p99 has a different interpretation: it selects rank 1,014 of 1,024, with ten observations above that rank. Compute the overall percentile from the pooled returns; averaging the class percentiles would give a different statistic.
+
+The observed p99 savings were **8.090 ms on B300** and **6.873 ms on H200**. Each GPU contributed one placement and ran the private arm first. The consistent reduction supports the benefit of sharing for this workload; attributing the difference between placements to the GPU architecture would require repeated, counterbalanced trials. [Comparison and replay guide](../suite.md#compare-long-4k-tails-on-b300-and-h200)

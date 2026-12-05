@@ -203,3 +203,14 @@ Run the verifier to check acquisition hashes, reconstruct both cache tiers and r
 python agent_cache/verify_long_tail.py
 python agent_cache/plot_long_tail.py
 ~~~
+
+## Compare long 4K tails on B300 and H200
+
+Replay both archives from the repository root. The first command uses Python alone and prints return counts, distinct session counts and nearest-rank p50/p95/p99 by hit class. The second also generates the paired figure and requires Matplotlib.
+
+~~~sh
+python agent_cache/compare_long_tail.py
+python agent_cache/compare_long_tail.py --plot
+~~~
+
+The verifier checks each acquisition manifest, reconstructs the matched trace and retained blocks, and checks greedy tokens against each device’s own uncached reference. Only turns after each initial request enter TTFT percentiles. A full hit can require restoring KV from pinned RAM; a partial hit reuses the contiguous retained prefix and recomputes its missing suffix. Empty classes have no percentile. [Technical blog and graph](blog/h200-agent-cache.md#long-4k-tail-replication-on-b300-sxm6-ac-and-h200) · [Verified B300 JSON](../results/long-tail-b300/report.json) · [Verified H200 JSON](../results/long-tail-h200/report.json)

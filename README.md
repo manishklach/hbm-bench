@@ -198,4 +198,6 @@ At 4K with 2 MiB GPU and 4 MiB host KV, private-to-shared p95 fell from 11.339 t
 
 Across 1,024 returns per arm, sharing reduced p99 resumed TTFT from 10.227 to 3.354 ms. Of 993 shared partial hits, 981 recovered the entire 4K starting prefix and still needed to recompute later session history. [Hit-class graph and counts](docs/blog/h200-agent-cache.md#a-longer-h200-trial-at-4k) · [Verified JSON](results/long-tail-h200/report.json) · [Replay guide](docs/suite.md#replay-the-long-h200-tail-trial)
 
-[Long 4K B300 and H200 comparison](results/long-tail-b300/) reports shared and private resumed TTFT percentiles by hit class across 1,024 returns per arm.
+### Long 4K tail replication on B300 SXM6 AC
+
+Sharing reduced overall p99 resumed TTFT from 11.939 to 3.849 ms on B300 and from 10.227 to 3.354 ms on H200. On each GPU, 993 of 1,024 shared returns were partial hits and none missed completely. [Hit-class graphs and sample counts](docs/blog/h200-agent-cache.md#long-4k-tail-replication-on-b300-sxm6-ac-and-h200) · [Verified B300 JSON](results/long-tail-b300/report.json) · [Verified H200 JSON](results/long-tail-h200/report.json) · [Replay guide](docs/suite.md#compare-long-4k-tails-on-b300-and-h200)
