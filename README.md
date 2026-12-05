@@ -197,3 +197,5 @@ At 4K with 2 MiB GPU and 4 MiB host KV, private-to-shared p95 fell from 11.339 t
 ### Long H200 4K tail trial
 
 Across 1,024 returns per arm, sharing reduced p99 resumed TTFT from 10.227 to 3.354 ms. Of 993 shared partial hits, 981 recovered the entire 4K starting prefix and still needed to recompute later session history. [Hit-class graph and counts](docs/blog/h200-agent-cache.md#a-longer-h200-trial-at-4k) · [Verified JSON](results/long-tail-h200/report.json) · [Replay guide](docs/suite.md#replay-the-long-h200-tail-trial)
+
+[Long 4K B300 and H200 comparison](results/long-tail-b300/) reports shared and private resumed TTFT percentiles by hit class across 1,024 returns per arm.

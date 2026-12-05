@@ -1,4 +1,5 @@
 """Verify the 256-session archive, reconstruct both tiers and summarize return latency."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -7,7 +8,10 @@ import random
 import shared_prefix as protocol
 
 here = Path(__file__).resolve().parent
-folder = here.parent / "results/long-tail-h200"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--gpu", choices=("h200", "b300"), default="h200")
+gpu = parser.parse_args().gpu
+folder = here.parent / f"results/long-tail-{gpu}"
 hashes = dict(line.split()[::-1] for line in (folder / "hashes.txt").read_text().splitlines())
 assert set(hashes) == {"report.json", "long_tail.py", "replay.py", "shared_prefix.py"}
 for name, digest in hashes.items():
@@ -15,7 +19,8 @@ for name, digest in hashes.items():
     assert hashlib.sha256(file.read_bytes()).hexdigest() == digest
 
 data = json.loads((folder / "report.json").read_bytes())
-assert data["device"] == "NVIDIA H200" and data["capacity"] == [8,16]
+model = {"h200": "NVIDIA H200", "b300": "NVIDIA B300 SXM6 AC"}[gpu]
+assert data["device"] == model and data["capacity"] == [8,16]
 assert [(r["length"], r["shared"]) for r in data["runs"]] == [(4096, False), (4096, True)]
 protocol.SESSIONS = 256
 traces = [protocol.events_for(4096, shared) for shared in (False, True)]
