@@ -159,3 +159,7 @@ For a 32,768-token FP16 prefix (4 GiB), median resumed TTFT was 8.636 ms residen
 ### Shorter tool waits on H200
 
 At 75 ms, prefetch still added 2.818 ms over resident TTFT. At 79 ms, both medians rounded to 8.510 ms. A 4 GiB restore at the measured 55.1 GB/s takes about 78 ms. [TTFT and bandwidth graphs](docs/blog/h200-kv-swap.md#how-much-tool-wait-hides-the-copy) · [Eight verified JSON reports and full median table](results/kv-wait-h200/)
+
+## Agentic prefix-cache hit rate
+
+On a twelve-session synthetic H200 replay, a 2 MiB GPU cache served 4/48 returning prefixes in full. Adding 16 MiB of pinned host capacity raised full reuse to 36/48, including the same four fully GPU-resident hits. The benchmark reports full-prefix hits, token reuse, recomputation and resumed TTFT for six cache budgets. [Capacity graphs, protocol and verified per-turn measurements](results/agent-cache-h200/)

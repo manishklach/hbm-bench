@@ -22,3 +22,5 @@ results/suite-b300/report.json -text
 /kv_swap/wait_sweep.py -text
 /results/kv-wait-h200/*.json -text
 /results/kv-wait-h200/device.csv -text
+/agent_cache/replay.py -text
+/results/agent-cache-h200/report.json -text
