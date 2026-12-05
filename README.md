@@ -167,3 +167,7 @@ On a twelve-session synthetic H200 replay, a 2 MiB GPU cache served 4/48 returni
 The four-session trace reached 13/16 full hits at 2/4 MiB GPU/host, compared with 14/48 for twelve sessions. [Full-prefix and GPU-ready rates, recomputation and TTFT graphs](docs/blog/h200-agent-cache.md) · [Verified per-turn JSON](results/agent-cache-h200/report.json)
 
 [Partial-prefix reuse graphs and tables](results/agent-cache-partial/) cover exact prefix lengths, saved tokens per returning turn and latency by hit class on both GPUs.
+
+### Partial-prefix results on H200 and B300 SXM6 AC
+
+The twelve-session trace recorded 16 partial hits in 288 turn/budget observations. Median resumed TTFT for partial hits was 2.593 ms on H200 and 1.849 ms on B300. On both devices, increasing pinned host cache from 0 to 16 MiB at a fixed 2 MiB GPU budget raised mean prior tokens saved per return from 240 to 1,264. [Technical blog and graphs](docs/blog/h200-agent-cache.md#partial-prefix-reuse-on-h200-and-b300-sxm6-ac) · [H200 JSON](results/agent-cache-h200/report.json) · [B300 JSON](results/agent-cache-b300/report.json)

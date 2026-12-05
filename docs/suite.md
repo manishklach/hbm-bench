@@ -112,3 +112,15 @@ From the repository root, verify the hashes and independently replay the retenti
 python agent_cache/verify.py results/agent-cache-h200
 python agent_cache/plot.py
 ~~~
+
+## Replay partial-prefix results
+
+For each returning turn, add the GPU and host blocks available before the first missing block. Multiply by 256 for prior tokens saved. Classify zero saved as a miss, the entire prior prefix as a full hit, and intermediate values as partial hits. Use the number of observations at the exact prefix length as the partial-hit rate denominator. The analysis verifies both archives and matches turns across GPUs by trace, capacity, session and turn. It counts shared policy outcomes once and keeps TTFT samples separate for each GPU. [H200 JSON](../results/agent-cache-h200/report.json) · [B300 JSON](../results/agent-cache-b300/report.json)
+
+From the repository root, run the following with Python and Matplotlib.
+
+~~~sh
+python agent_cache/partial_prefix.py
+~~~
+
+The replay rebuilds three CSV tables and the six-panel comparison. The twelve-session trace contains 16 partial hits across 288 observations, with median partial-hit TTFT of 2.593 ms on H200 and 1.849 ms on B300. [Graph and CSV tables](../results/agent-cache-partial/) · [Technical blog](blog/h200-agent-cache.md#partial-prefix-reuse-on-h200-and-b300-sxm6-ac)

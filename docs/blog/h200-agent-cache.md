@@ -17,3 +17,29 @@ The four-session trace put less pressure on the same 2/4 MiB budget. Thirteen of
 One H200 executed the seeded traces serially in virtual tool-return order. Initial prefixes were 512, 1,024 or 2,048 tokens, and each return appended 256 fresh tokens. TTFT spans lookup, any host restore, suffix recomputation, new-input processing and delivery of the greedy token to the host. The timed interval excludes the tool wait, serving queues and cache maintenance after delivery. The budgets constrain KV retained between turns.
 
 Each trace ran once per configuration with a small two-layer decoder. All 384 measured tokens matched the full-recomputation reference. The offline verifier reconstructs both tier lists and checks the recorded hit counts per turn. These hit rates describe the supplied return order and retention policy. Small TTFT differences between configurations need repeated timing before interpretation. [Replay instructions](../suite.md#replay-the-h200-agentic-cache-traces) · [Trace generator and decoder](../../agent_cache/replay.py)
+## Partial-prefix reuse on H200 and B300 SXM6 AC
+
+A returning agent can recover the beginning of a conversation from cache and still need to recompute its suffix. Across six GPU/host cache budgets, this happened on 16 of 288 twelve-session observations and 5 of 96 four-session observations. A turn counts once per budget. Both GPUs agreed on the number of prior tokens available at every return. [Verified H200 trace](../../results/agent-cache-h200/report.json) · [Verified B300 SXM6 AC trace](../../results/agent-cache-b300/report.json)
+
+![Partial-hit counts by prefix length, mean tokens saved per turn by cache budget, and individual TTFTs with class medians on H200 and B300, split by session count](../../results/agent-cache-partial/partial-prefix.png)
+
+### Which prefix lengths had partial hits?
+
+At 2,560 prior tokens, three of 24 twelve-session observations were partial hits. At 2,816 tokens, two of 24 were partial. The top panels show the counts at each of the ten observed lengths, including zeros. They pool the same underlying turns across budgets. A length with one extra partial hit can visibly move the curve, especially in the four-session trace. [Counts by exact prefix length](../../results/agent-cache-partial/prefix-length.csv)
+
+### How much recomputation did retention save?
+
+Each reusable block saves 256 prior tokens. The middle panels average savings over every return, including misses, and exclude the 256 fresh tokens appended on each turn. With twelve sessions sharing 2 MiB of GPU cache, each return saved 240 prior tokens on average. Adding 4 MiB of pinned host cache raised the mean to 560; adding 16 MiB instead raised it to 1,264. The same 2/4 MiB budget saved 1,312 tokens per return in the four-session trace. [Totals and means by budget](../../results/agent-cache-partial/tokens-saved.csv)
+
+### How long did a partial hit take?
+
+| Sessions | Outcome | Observations per GPU | H200 median TTFT | B300 SXM6 AC median TTFT |
+|---:|---|---:|---:|---:|
+| 4 | Full | 65 | 0.589 ms | 0.519 ms |
+| 4 | Partial | 5 | 1.565 ms | 1.414 ms |
+| 4 | Miss | 26 | 2.792 ms | 2.520 ms |
+| 12 | Full | 127 | 0.595 ms | 0.530 ms |
+| 12 | Partial | 16 | 2.593 ms | 1.849 ms |
+| 12 | Miss | 145 | 3.382 ms | 2.567 ms |
+
+A full hit can include a host restore. A partial hit requires recomputation from the first missing block onward. In both traces its median time to first token fell between the full-hit and miss medians. The bottom panels show the spread behind those medians. Prefix lengths and cache budgets differ across classes, and each GPU contributed one placement. These timings describe the observed returns. [Timing ranges](../../results/agent-cache-partial/ttft.csv) · [Offline replay](../suite.md#replay-partial-prefix-results)
