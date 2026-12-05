@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "cell": {
+    "batch": 32,
+    "block": 8,
+    "layout": "contiguous",
+    "format": "fp16",
+    "rep": 1
+  },
+  "ordinal": 1,
+  "acquisition": {
+    "format": "fp16",
+    "batch": 32,
+    "block": 8,
+    "layout": "contiguous",
+    "rep": 1,
+    "cache_control": "none",
+    "argv": [
+      "ncu",
+      "--replay-mode",
+      "kernel",
+      "--cache-control",
+      "none",
+      "--launch-skip",
+      "1",
+      "--launch-count",
+      "1",
+      "--metrics",
+      "dram__bytes_read.sum,dram__bytes_write.sum,lts__t_sectors_lookup_hit.sum,lts__t_sectors_lookup_miss.sum",
+      "--export",
+      "profile",
+      "./kv-gather",
+      "--benchmark"
+    ],
+    "exit_code": 1,
+    "device": "NVIDIA B300 SXM6 AC, 595.112.07",
+    "ncu": "NVIDIA (R) Nsight Compute Command Line Profiler\nCopyright (c) 2018-2025 NVIDIA Corporation\nVersion 2025.3.0.0 (build 36273991) (public-release)",
+    "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Aug_20_01:58:59_PM_PDT_2025\nCuda compilation tools, release 13.0, V13.0.88\nBuild cuda_13.0.r13.0/compiler.36424714_0",
+    "source_sha256": "c881b6876b42565dceded89f7e480ea1959141c334b62f0d175480876b94f1fc",
+    "executable_sha256": "7108c6a40a8fb3342cb8f1276c5a67f5fbef04f5862355a7d06e82b88be6b490"
+  },
+  "hashes": {
+    "capture.json": "2a2864f1874e64e6237048db7026a4511e6e3e55341cd651b15de58ba5fb076c",
+    "profile.csv": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "application.jsonl": "1c4e18332359144fa5a77deb8a33176ddd9ba5540f46cfe6c15e894eb6e568f7",
+    "profiler.log": "f902b40fced8cefbd67817c399e9ea00af4e36014220ebb4c807c00f4aab5355"
+  },
+  "counters": {},
+  "dram_bytes_per_row": null,
+  "l2_sector_hit_fraction": null,
+  "status": "access_denied"
+}
