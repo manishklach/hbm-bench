@@ -153,3 +153,5 @@ The median second/first format-position ratio was 0.999 for single launches and 
 ## H200 KV swap during a tool wait
 
 For a 32,768-token FP16 prefix (4 GiB), median resumed TTFT was 8.636 ms resident, 87.398 ms with on-demand restoration and 8.633 ms with prefetch during a 250 ms tool wait. The two restore modes moved 54.447 and 54.530 GB/s, respectively. Six repetitions per mode on one H200 used a seeded decoder and a contiguous pinned snapshot. [Benchmark protocol](kv_swap/README.md) · [Verified timings](results/kv-swap-h200/report.json) · [Acquisition hashes](results/kv-swap-h200/swap.sha256)
+
+[Technical blog and both graphs](docs/blog/h200-kv-swap.md) · [Reproduce the figure](docs/suite.md#replay-the-h200-kv-swap)

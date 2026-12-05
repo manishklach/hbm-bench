@@ -79,3 +79,14 @@ python hbm.py verify results/suite-b300/report.json
 python hbm.py compare results/suite-h200/report.json results/suite-b300/report.json
 python suite/plot_b300_h200.py
 ~~~
+
+## Replay the H200 KV swap
+
+A 32K FP16 prefix occupied 4 GiB. With a 250 ms tool wait, median tool-ready-to-token latency was 8.636 ms resident, 87.398 ms on demand and 8.633 ms with prefetch. The restore rate was 54.447 GB/s on demand and 54.530 GB/s with prefetch. Resident trials kept the cache on the GPU throughout. [Verified JSON](../results/kv-swap-h200/report.json) · [Protocol](../kv_swap/README.md) · [Technical blog and figure](blog/h200-kv-swap.md)
+
+From the repository root, replay the trial checks with Python. The second command requires Matplotlib and validates both acquisition hashes before rebuilding the figure.
+
+~~~sh
+python kv_swap/bench.py verify results/kv-swap-h200/report.json
+python kv_swap/plot.py
+~~~
