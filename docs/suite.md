@@ -90,3 +90,14 @@ From the repository root, replay the trial checks with Python. The second comman
 python kv_swap/bench.py verify results/kv-swap-h200/report.json
 python kv_swap/plot.py
 ~~~
+
+## Replay the H200 tool-wait sweep
+
+The sweep covers eight nominal waits from 0 to 125 ms. Read host timestamps for resumed TTFT and CUDA event durations for pinned restore bandwidth. At 75 ms the median prefetch penalty was 2.818 ms; by 79 ms prefetch and resident medians coincided to three decimal places. The resident control keeps its KV in device memory throughout. [Graphs and interpretation](blog/h200-kv-swap.md#how-much-tool-wait-hides-the-copy) · [Paired medians and all eight verified reports](../results/kv-wait-h200/README.md)
+
+Run from the repository root. The verifier replays trial ordering, timestamps, token IDs and recorded cache checks. The Matplotlib script checks the acquisition hashes and plots each trial and its condition median.
+
+~~~sh
+python kv_swap/wait_sweep.py verify results/kv-wait-h200
+python kv_swap/plot_wait_sweep.py
+~~~
