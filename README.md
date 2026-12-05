@@ -194,4 +194,6 @@ H200 and B300 agreed on all 2,880 paired cache outcomes. At 4K with 2 MiB GPU an
 
 At 4K with 2 MiB GPU and 4 MiB host KV, private-to-shared p95 fell from 11.339 to 3.564 ms on H200 and from 11.553 to 3.699 ms on B300. Each arm had 48 returning turns per GPU. Empirical p99 is the observed maximum in every nonempty group. [Percentile graphs and hit-class counts](docs/blog/h200-agent-cache.md#which-returns-set-the-latency-tail-on-h200-and-b300) · [Verified CSV](results/shared-budget-tails/resumed-ttft.csv)
 
-[Long H200 4K tail trial](results/long-tail-h200/) measures private and shared resumed TTFT by hit class across 256 sessions and 1,024 returns per arm.
+### Long H200 4K tail trial
+
+Across 1,024 returns per arm, sharing reduced p99 resumed TTFT from 10.227 to 3.354 ms. Of 993 shared partial hits, 981 recovered the entire 4K starting prefix and still needed to recompute later session history. [Hit-class graph and counts](docs/blog/h200-agent-cache.md#a-longer-h200-trial-at-4k) · [Verified JSON](results/long-tail-h200/report.json) · [Replay guide](docs/suite.md#replay-the-long-h200-tail-trial)

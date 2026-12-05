@@ -192,3 +192,14 @@ python agent_cache/plot_budget_tails.py
 **Figures by GPU / pinned host KV budget (MiB)**
 
 [0 / 0](../results/shared-budget-tails/tails-0-0.png) · [2 / 0](../results/shared-budget-tails/tails-2-0.png) · [2 / 4](../results/shared-budget-tails/tails-2-4.png) · [2 / 16](../results/shared-budget-tails/tails-2-16.png) · [8 / 4](../results/shared-budget-tails/tails-8-4.png) · [32 / 32](../results/shared-budget-tails/tails-32-32.png)
+
+## Replay the long H200 tail trial
+
+The 4K trial retains 2 MiB of GPU KV and 4 MiB of pinned host KV. Its two arms each contain 256 initial requests and 1,024 returns. Only returns enter the quantiles. Group each return by the number of prior blocks recovered across both tiers: all, some or none. Sort the host-measured TTFT values within each group and take the one-based rank ceiling(n × percentile / 100). A class with zero observations has no percentile.
+
+Run the verifier to check acquisition hashes, reconstruct both cache tiers and reproduce the counts, quantiles and paired session-bootstrap interval. The plot command runs the verifier first and needs Matplotlib. [Verified JSON](../results/long-tail-h200/report.json) · [Technical blog and graph](blog/h200-agent-cache.md#a-longer-h200-trial-at-4k)
+
+~~~sh
+python agent_cache/verify_long_tail.py
+python agent_cache/plot_long_tail.py
+~~~

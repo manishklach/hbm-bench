@@ -140,3 +140,24 @@ Each column fixes the initial prefix length. Each row selects a hit class and us
 | Shared | 48 | 1.434 / 3.564 / 3.591 | 1.495 / 3.699 / 3.717 |
 
 **How much evidence is in p99?** Nearest rank selects observations 24, 46 and 48 for p50, p95 and p99 in a group of 48. Every nonempty group in this sweep has at most 48 returns, so every plotted p99 equals the observed maximum. The twelve synthetic sessions ran on one placement per device. The CSV preserves empty groups and their counts so readers can distinguish missing observations from measured latency. [Verified CSV](../../results/shared-budget-tails/resumed-ttft.csv) · [Figures for all six budgets and replay commands](../suite.md#replay-resumed-ttft-percentiles)
+
+## A longer H200 trial at 4K
+
+Sharing the 4,096-token starting prefix reduced overall p99 resumed time to first token from **10.227 to 3.354 ms** in this trial. The earlier sweep had 48 returning turns per arm. Here, 256 synthetic sessions each returned four times, giving 1,024 returns per arm at the same 2 MiB GPU / 4 MiB pinned host budget. The nearest-rank p99 is the 1,014th ordered observation, with ten observations above that rank. [Verified per-request JSON](../../results/long-tail-h200/report.json)
+
+![Four panels show private and shared p50, p95 and p99 TTFT for all returns, full hits, partial hits and misses, with counts per arm. Shared misses have zero observations.](../../results/long-tail-h200/hit-class-tails.png)
+
+| Hit class | Private returns | Private p50 / p95 / p99 (ms) | Shared returns | Shared p50 / p95 / p99 (ms) |
+|---|---:|---:|---:|---:|
+| All | 1,024 | 8.863 / 10.180 / 10.227 | 1,024 | 1.991 / 3.339 / 3.354 |
+| Full | 3 | 0.843 / 0.892 / 0.892 | 31 | 0.767 / 0.840 / 0.841 |
+| Partial | 14 | 8.378 / 9.135 / 9.135 | 993 | 2.049 / 3.340 / 3.354 |
+| Miss | 1,007 | 8.960 / 10.181 / 10.227 | 0 | — |
+
+### What the partial hits retained
+
+A partial hit recovers the consecutive KV blocks at the beginning of the prior history. The decoder recomputes the suffix from the first missing block onward before processing the fresh input. Of the 993 shared partial hits, **981 recovered exactly 16 blocks**. At 256 tokens per block, that is the entire 4,096-token starting prefix. Those turns still lacked some later session history, so they counted as partial hits. The other twelve shared partial hits recovered 17–19 blocks. The fourteen private partial hits recovered just 3–7 blocks each.
+
+This distinction explains why the same “partial” label covers very different amounts of work. It also helps interpret the overall tail: 1,007 private returns missed completely, while every shared return reused at least the common prefix. The two class-conditional latency distributions describe different sets of turns.
+
+The private full and partial classes have only three and fourteen observations respectively; their p99 is the observed maximum. The arms ran once on one H200 with private first. The larger overall sample resolves the upper tail within this trace, while variation across placements remains unmeasured. [Replay instructions](../suite.md#replay-the-long-h200-tail-trial)
