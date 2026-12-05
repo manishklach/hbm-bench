@@ -1,4 +1,5 @@
 """Rebuild cache tiers and last-session provenance outside the timed replay."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -6,14 +7,18 @@ from statistics import mean, median
 
 from shared_prefix import BLOCK, CAP, LENGTHS, SESSIONS, events_for
 
-folder = Path(__file__).resolve().parents[1] / "results/shared-prefix-h200"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--gpu", choices=("h200", "b300"), default="h200")
+gpu = parser.parse_args().gpu
+model = {"h200": "NVIDIA H200", "b300": "NVIDIA B300 SXM6 AC"}[gpu]
+folder = Path(__file__).resolve().parents[1] / "results" / f"shared-prefix-{gpu}"
 hashes = dict(line.split()[::-1] for line in (folder / "hashes.txt").read_text().splitlines())
 assert set(hashes) == {"report.json", "replay.py", "shared_prefix.py"}
 for name, digest in hashes.items():
     path = folder / name if name == "report.json" else Path(__file__).with_name(name)
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
 data = json.loads((folder / "report.json").read_bytes())
-assert data["device"] == "NVIDIA H200" and data["capacity"] == list(CAP)
+assert data["device"] == model and data["capacity"] == list(CAP)
 assert sorted((r["length"], r["shared"]) for r in data["runs"]) == [
     (n, s) for n in LENGTHS for s in (False, True)]
 print("| Phase | Prefix | Layout | Full hits | Any reuse | Cross-session hits | Tokens saved/turn | Cross-session tokens/turn | Median TTFT ms |")

@@ -175,3 +175,5 @@ The twelve-session trace recorded 16 partial hits in 288 turn/budget observation
 ### Shared versus private prefixes on H200
 
 At 4,096 initial tokens, sharing raised full-prefix hits from 11/48 to 19/48 and mean prior tokens saved per return from 1,312 to 4,379. Median resumed TTFT fell from 9.533 to 1.442 ms. [Graphs for all four lengths](docs/blog/h200-agent-cache.md#when-twelve-agents-share-the-same-starting-prefix) · [Verified per-request JSON](results/shared-prefix-h200/report.json) · [Replay guide](docs/suite.md#replay-shared-and-private-prefixes-on-h200)
+
+[Matched B300 SXM6 AC and H200 shared-prefix results](results/shared-prefix-b300/) cover returning and initial hit counts, tokens saved and median TTFT.
