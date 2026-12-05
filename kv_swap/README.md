@@ -12,3 +12,14 @@ python kv_swap/bench.py verify report.json
 ~~~
 
 Verification needs only Python. Run acquisition with PyTorch 2.8+, a CUDA Flash Attention capable GPU and at least 4 GiB of available pinned host memory.
+
+## Shorter tool waits
+
+Run the same 4 GiB snapshot protocol at 0, 40, 65, 75, 79, 85, 100 and 125 ms with the commands below. One process rebuilds the seeded decoder and prefix per wait. Waits run in seeded shuffled order, with six permutations of the three conditions at each wait. Raw host timestamps preserve the actual tool-ready interval, including timer overshoot. At zero nominal wait, prefetch submission itself precedes the ready timestamp.
+
+~~~sh
+python kv_swap/wait_sweep.py run results/kv-wait-h200
+python kv_swap/wait_sweep.py verify results/kv-wait-h200
+~~~
+
+[H200 sweep measurements](../results/kv-wait-h200/)

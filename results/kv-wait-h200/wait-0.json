@@ -1,0 +1,199 @@
+{
+  "shape": [
+    32,
+    2,
+    1,
+    8,
+    32768,
+    128
+  ],
+  "dtype": "float16",
+  "bytes": 4294967296,
+  "wait_seconds": 0.0,
+  "expected_token": 2648,
+  "rows": [
+    {
+      "mode": "resident",
+      "wait_start_ns": 1570896112879805,
+      "ready_ns": 1570896112881584,
+      "token_ns": 1570896121488363,
+      "restore_start_ns": null,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": null
+    },
+    {
+      "mode": "on_demand",
+      "wait_start_ns": 1570896126239282,
+      "ready_ns": 1570896126240648,
+      "token_ns": 1570896212583917,
+      "restore_start_ns": 1570896126240788,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.92524719238281
+    },
+    {
+      "mode": "prefetch",
+      "wait_start_ns": 1570896217336062,
+      "ready_ns": 1570896217385087,
+      "token_ns": 1570896303645365,
+      "restore_start_ns": 1570896217336266,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.90412902832031
+    },
+    {
+      "mode": "prefetch",
+      "wait_start_ns": 1570896308392441,
+      "ready_ns": 1570896308438346,
+      "token_ns": 1570896394539132,
+      "restore_start_ns": 1570896308392684,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.77999877929688
+    },
+    {
+      "mode": "on_demand",
+      "wait_start_ns": 1570896399294889,
+      "ready_ns": 1570896399296049,
+      "token_ns": 1570896485485075,
+      "restore_start_ns": 1570896399296196,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.81196594238281
+    },
+    {
+      "mode": "resident",
+      "wait_start_ns": 1570896489012694,
+      "ready_ns": 1570896489014068,
+      "token_ns": 1570896497495908,
+      "restore_start_ns": null,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": null
+    },
+    {
+      "mode": "resident",
+      "wait_start_ns": 1570896500969567,
+      "ready_ns": 1570896500970681,
+      "token_ns": 1570896509365771,
+      "restore_start_ns": null,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": null
+    },
+    {
+      "mode": "prefetch",
+      "wait_start_ns": 1570896514099503,
+      "ready_ns": 1570896514157567,
+      "token_ns": 1570896600322189,
+      "restore_start_ns": 1570896514099661,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.8470687866211
+    },
+    {
+      "mode": "on_demand",
+      "wait_start_ns": 1570896605075214,
+      "ready_ns": 1570896605076491,
+      "token_ns": 1570896691196356,
+      "restore_start_ns": 1570896605076623,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.76223754882812
+    },
+    {
+      "mode": "on_demand",
+      "wait_start_ns": 1570896695958361,
+      "ready_ns": 1570896695960808,
+      "token_ns": 1570896782029824,
+      "restore_start_ns": 1570896695960953,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.70079803466797
+    },
+    {
+      "mode": "resident",
+      "wait_start_ns": 1570896785524489,
+      "ready_ns": 1570896785525666,
+      "token_ns": 1570896793939578,
+      "restore_start_ns": null,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": null
+    },
+    {
+      "mode": "prefetch",
+      "wait_start_ns": 1570896798673233,
+      "ready_ns": 1570896798724583,
+      "token_ns": 1570896886620919,
+      "restore_start_ns": 1570896798673480,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 79.58953857421875
+    },
+    {
+      "mode": "on_demand",
+      "wait_start_ns": 1570896891371463,
+      "ready_ns": 1570896891372735,
+      "token_ns": 1570896977589585,
+      "restore_start_ns": 1570896891372883,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.85298919677734
+    },
+    {
+      "mode": "prefetch",
+      "wait_start_ns": 1570896982346448,
+      "ready_ns": 1570896982399501,
+      "token_ns": 1570897068475713,
+      "restore_start_ns": 1570896982346707,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.75260925292969
+    },
+    {
+      "mode": "resident",
+      "wait_start_ns": 1570897072007185,
+      "ready_ns": 1570897072008609,
+      "token_ns": 1570897080464234,
+      "restore_start_ns": null,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": null
+    },
+    {
+      "mode": "prefetch",
+      "wait_start_ns": 1570897085195932,
+      "ready_ns": 1570897085250687,
+      "token_ns": 1570897171384799,
+      "restore_start_ns": 1570897085196153,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.81609344482422
+    },
+    {
+      "mode": "resident",
+      "wait_start_ns": 1570897174874858,
+      "ready_ns": 1570897174875990,
+      "token_ns": 1570897183273007,
+      "restore_start_ns": null,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": null
+    },
+    {
+      "mode": "on_demand",
+      "wait_start_ns": 1570897188007855,
+      "ready_ns": 1570897188008943,
+      "token_ns": 1570897274310607,
+      "restore_start_ns": 1570897188009087,
+      "token": 2648,
+      "exact_cache_match": true,
+      "restore_ms": 77.93106842041016
+    }
+  ],
+  "gpu": "NVIDIA H200",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8"
+}
