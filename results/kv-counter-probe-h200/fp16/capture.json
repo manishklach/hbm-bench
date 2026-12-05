@@ -1,0 +1,31 @@
+{
+  "format": "fp16",
+  "batch": 32,
+  "block": 8,
+  "layout": "contiguous",
+  "rep": 1,
+  "cache_control": "none",
+  "argv": [
+    "ncu",
+    "--replay-mode",
+    "kernel",
+    "--cache-control",
+    "none",
+    "--launch-skip",
+    "1",
+    "--launch-count",
+    "1",
+    "--metrics",
+    "dram__bytes_read.sum,dram__bytes_write.sum,lts__t_sectors_lookup_hit.sum,lts__t_sectors_lookup_miss.sum",
+    "--export",
+    "profile",
+    "./kv-gather",
+    "--benchmark"
+  ],
+  "exit_code": 1,
+  "device": "NVIDIA H200, 595.112.07",
+  "ncu": "NVIDIA (R) Nsight Compute Command Line Profiler\nCopyright (c) 2018-2025 NVIDIA Corporation\nVersion 2025.1.1.0 (build 35528883) (public-release)",
+  "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Fri_Feb_21_20:23:50_PST_2025\nCuda compilation tools, release 12.8, V12.8.93\nBuild cuda_12.8.r12.8/compiler.35583870_0",
+  "source_sha256": "c881b6876b42565dceded89f7e480ea1959141c334b62f0d175480876b94f1fc",
+  "executable_sha256": "679e277ef7759972bcfa7d34acd5d9a277c5e1fc49bf4018c7ba110bc39e9301"
+}

@@ -25,3 +25,4 @@ results/suite-b300/report.json -text
 /agent_cache/replay.py -text
 /results/agent-cache-h200/report.json -text
 /results/agent-cache-b300/report.json -text
+/results/kv-counter-probe-h200/fp16/** -text
