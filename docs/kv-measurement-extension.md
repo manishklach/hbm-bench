@@ -43,3 +43,5 @@ Use joules per gathered KV row, per generated token, and per restored GiB as pri
 Build a zero-spend importer and verifier for physical counters with fixtures for valid traffic, missing counters, denied access, profiler replay and a wrong launch mapping. On hardware, run a single capability probe and one matched FP16/INT4 pair before allocating time to all 16 cells. A successful pair establishes instrumentation readiness; the full physical-traffic claim requires coverage of all preregistered cells.
 
 The existing [agent-cache report](../results/agent-cache-h200/report.json) already supports an offline companion analysis of partial-hit frequency, tokens saved per turn and TTFT by hit class and observed prefix length. Shared-prefix requests, NVMe restore, incorrect prefetches and allocator fragmentation each need new trace inputs or counters. Keep them as follow-on experiments.
+
+[Offline counter importer, fixture tests and bundle format](../kv_gather/counters/README.md)
