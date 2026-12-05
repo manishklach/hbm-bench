@@ -30,3 +30,5 @@ results/suite-b300/report.json -text
 /agent_cache/shared_prefix.py -text
 /results/shared-prefix-h200/report.json -text
 /results/shared-prefix-b300/report.json -text
+/agent_cache/shared_budget_sweep.py -text
+/results/shared-budget-h200/*/report.json -text
