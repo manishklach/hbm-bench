@@ -165,3 +165,5 @@ At 75 ms, prefetch still added 2.818 ms over resident TTFT. At 79 ms, both media
 On a twelve-session synthetic H200 replay, a 2 MiB GPU cache served 4/48 returning prefixes in full. Adding 16 MiB of pinned host capacity raised full reuse to 36/48, including the same four fully GPU-resident hits. The benchmark reports full-prefix hits, token reuse, recomputation and resumed TTFT for six cache budgets. [Capacity graphs, protocol and verified per-turn measurements](results/agent-cache-h200/)
 
 The four-session trace reached 13/16 full hits at 2/4 MiB GPU/host, compared with 14/48 for twelve sessions. [Full-prefix and GPU-ready rates, recomputation and TTFT graphs](docs/blog/h200-agent-cache.md) · [Verified per-turn JSON](results/agent-cache-h200/report.json)
+
+[Partial-prefix reuse graphs and tables](results/agent-cache-partial/) cover exact prefix lengths, saved tokens per returning turn and latency by hit class on both GPUs.
