@@ -137,3 +137,13 @@ python agent_cache/plot_shared.py
 ~~~
 
 [Technical blog and graphs](blog/h200-agent-cache.md#when-twelve-agents-share-the-same-starting-prefix)
+
+## Compare shared prefixes across H200 and B300
+
+The paired figure covers 512, 1,024, 2,048 and 4,096 starting tokens. It counts full-prefix hits over 48 returning turns per cell and averages saved tokens over those same turns, including misses. At 4K, both devices saved an average of 4,379 tokens with sharing versus 1,312 in the private arm. The verifier checks each device against its own reference tokens. The plotting script then compares cache accounting for every matched request before graphing the two latency series. [Technical blog and figure](blog/h200-agent-cache.md#shared-prefixes-on-b300-sxm6-ac-and-h200) · [Verified H200 JSON](../results/shared-prefix-h200/report.json) · [Verified B300 JSON](../results/shared-prefix-b300/report.json)
+
+Rebuild the figure from the repository root with Python and Matplotlib.
+
+~~~sh
+python agent_cache/plot_shared_compare.py
+~~~

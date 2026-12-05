@@ -176,4 +176,6 @@ The twelve-session trace recorded 16 partial hits in 288 turn/budget observation
 
 At 4,096 initial tokens, sharing raised full-prefix hits from 11/48 to 19/48 and mean prior tokens saved per return from 1,312 to 4,379. Median resumed TTFT fell from 9.533 to 1.442 ms. [Graphs for all four lengths](docs/blog/h200-agent-cache.md#when-twelve-agents-share-the-same-starting-prefix) · [Verified per-request JSON](results/shared-prefix-h200/report.json) · [Replay guide](docs/suite.md#replay-shared-and-private-prefixes-on-h200)
 
-[Matched B300 SXM6 AC and H200 shared-prefix results](results/shared-prefix-b300/) cover returning and initial hit counts, tokens saved and median TTFT.
+### B300 SXM6 AC replication
+
+Both GPUs matched on all 480 cache outcomes. At 4K, sharing lowered median resumed TTFT from 9.406 to 1.495 ms on B300 and from 9.533 to 1.442 ms on H200. [Paired hit-rate, token-savings and latency graphs](docs/blog/h200-agent-cache.md#shared-prefixes-on-b300-sxm6-ac-and-h200) · [Verified B300 JSON](results/shared-prefix-b300/report.json) · [Verified H200 JSON](results/shared-prefix-h200/report.json)

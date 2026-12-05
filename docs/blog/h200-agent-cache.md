@@ -62,3 +62,22 @@ Each bar covers 48 returning turns: four per session. Each pair used the same re
 **What crossed session boundaries?** At every length, 37/48 shared returns reused at least one block last touched by another session. Private prefixes yielded zero such returns. The frequency stayed constant while the amount reused grew: cross-session blocks contributed 395 tokens per return at 512 and 3,157 at 4,096. Total savings can exceed the initial prefix length because the reusable history also includes earlier turns.
 
 TTFT includes host lookup, any host-to-device restores, recomputation, processing the fresh 256 tokens and delivering the greedy token to the host. One H200 ran each synthetic trace once. The table describes this schedule and retention budget. [Verification and graph reproduction](../suite.md#replay-shared-and-private-prefixes-on-h200)
+
+## Shared prefixes on B300 SXM6 AC and H200
+
+At 4,096 initial tokens, sharing reduced median resumed time to first token from 9.406 to 1.495 ms on B300 and from 9.533 to 1.442 ms on H200. The policy made the same decisions in both replays: all 48 shared returns found reusable KV, and 19 recovered their full prior history. The other 29 still benefited from partial reuse. [B300 trace](../../results/shared-prefix-b300/report.json) · [H200 trace](../../results/shared-prefix-h200/report.json)
+
+![Full-prefix hit rate and mean tokens saved for both devices, with matched-scale TTFT panels for H200 and B300. Each panel compares private and shared prefixes at four lengths.](../../results/shared-prefix-b300/paired-returns.png)
+
+Each pair below reads **private → shared**. Hit counts and savings are shown once because the per-turn block counts matched across GPUs. Each median covers 48 returns.
+
+| Initial tokens | Full hits / 48 | Mean tokens saved / return | H200 TTFT (ms) | B300 TTFT (ms) |
+|---:|---:|---:|---:|---:|
+| 512 | 26 → 32 | 677 → 960 | 0.649 → 0.521 | 0.708 → 0.534 |
+| 1,024 | 20 → 28 | 843 → 1,445 | 2.585 → 0.560 | 2.493 → 0.572 |
+| 2,048 | 17 → 26 | 1,040 → 2,448 | 4.516 → 0.714 | 4.557 → 0.666 |
+| 4,096 | 11 → 19 | 1,312 → 4,379 | 9.533 → 1.442 | 9.406 → 1.495 |
+
+At every length, 37/48 shared returns used at least one block last touched by another session. Private prefixes yielded zero such returns. What grew with prefix length was the amount of cross-session work saved: from 395 to 3,157 tokens per return. The 4,379 total also includes reusable session history accumulated after the initial 4,096 tokens.
+
+Twelve synthetic sessions shared 2 MiB of GPU KV and 4 MiB of pinned host KV. Both devices used the same benchmark source and PyTorch build. TTFT spans lookup, host restores, suffix processing and delivery of the greedy token. One placement and one trace per arm support the cross-device replication of the sharing benefit; small timing differences between devices need repeated placements. [Complete results including initial requests](../../results/shared-prefix-b300/README.md)
