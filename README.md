@@ -184,4 +184,6 @@ Both GPUs matched on all 480 cache outcomes. At 4K, sharing lowered median resum
 
 With 2 MiB of GPU KV and 16 MiB of pinned host KV, shared prefixes achieved 48/48 full hits at 512, 1,024, 2,048 and 4,096 tokens. Private full hits fell from 48/48 to 22/48 across those lengths. [Shared and private hit rates, token savings and resumed TTFT](docs/blog/h200-agent-cache.md#how-the-kv-budget-changes-the-benefit-of-sharing-on-h200) · [All six verified JSON reports and replay](docs/suite.md#replay-the-six-budget-h200-prefix-sweep)
 
-[Paired B300 and H200 six-budget results](results/shared-budget-b300/) give shared and private hits, tokens saved and resumed TTFT at all four lengths.
+### Six-budget replication on B300 SXM6 AC
+
+H200 and B300 agreed on all 2,880 paired cache outcomes. At 4K with 2 MiB GPU and 4 MiB host KV, sharing raised mean tokens saved per return from 1,312 to 4,379. Median resumed TTFT fell from 9.475 to 1.496 ms on B300 and from 9.289 to 1.436 ms on H200. [Hit-rate, savings and latency graphs](docs/blog/h200-agent-cache.md#six-cache-budgets-on-b300-sxm6-ac-and-h200) · [All twelve verified JSON reports](docs/suite.md#compare-the-six-budget-sweeps)

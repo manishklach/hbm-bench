@@ -103,3 +103,25 @@ Each cell represents 48 returning turns from twelve sessions. Both GPU and pinne
 The 4K case at 2/4 MiB illustrates the transition. Full hits increased from 11 to 19 with sharing, and mean tokens saved increased from 1,312 to 4,379. Prior history includes earlier turns, so savings can exceed the starting prefix length. Median TTFT fell from 9.289 to 1.436 ms. With the GPU budget held at 2 MiB and host capacity increased to 16 MiB, shared TTFT fell further to 0.851 ms.
 
 The no-retention control saved zero tokens throughout. At the opposite extreme, the 32/32 MiB arms saved identical numbers of tokens at each length. TTFT includes lookup, restoration, fresh input and token delivery as well as recomputation. Each cell ran once on one H200; small timing gaps alone cannot establish a hardware or policy advantage. [Exact counts and six verified JSON reports](../../results/shared-budget-h200/README.md) · [Replay instructions](../suite.md#replay-the-six-budget-h200-prefix-sweep)
+
+## Six cache budgets on B300 SXM6 AC and H200
+
+With a 4,096-token prefix, 2 MiB of GPU KV and no host retention, neither layout achieved a full hit on either GPU. Sharing still raised the number of returns with some reusable KV from 11 to 48 out of 48. Mean savings rose from 469 to 2,048 prior tokens per return. On B300 that reduced median resumed TTFT from 9.942 to 6.874 ms; on H200 it fell from 9.804 to 6.612 ms.
+
+### Where the working set fits
+
+All 2,880 paired request records agreed on retained and recomputed block counts. The following three figures therefore describe **both GPUs**. Each row is a GPU/host retention budget in MiB. Each column is an initial prefix length. The denominator is 48 returning turns per cell, excluding the twelve initial requests.
+
+![Full-prefix hit percentages for both GPUs by budget, prefix length and layout](../../results/shared-budget-h200/sweep-full.png)
+
+![Percentage of returns with any prefix reuse for both GPUs](../../results/shared-budget-h200/sweep-any.png)
+
+![Mean prior tokens saved per returning turn for both GPUs](../../results/shared-budget-h200/sweep-tokens.png)
+
+Holding GPU KV at 2 MiB and adding 16 MiB of pinned host capacity brought shared full hits to 48/48 at every length. Private full hits were 48, 42, 26 and 22 at 512, 1,024, 2,048 and 4,096 tokens. At the 32/32 MiB budget both layouts retained every returning prefix, so sharing saved no additional recomputation. Savings include earlier turns and can exceed the starting prefix length.
+
+### How reuse changed resumed latency
+
+![Four heatmaps on one scale comparing private and shared median resumed TTFT on H200 and B300 across six budgets and four lengths](../../results/shared-budget-b300/paired-ttft.png)
+
+With a 4K prefix and the intermediate 2/4 MiB budget, full hits increased from 11/48 to 19/48 and mean tokens saved from 1,312 to 4,379 on both devices. Median resumed TTFT fell from 9.475 to 1.496 ms on B300 and from 9.289 to 1.436 ms on H200. The same seeded decoder, twelve-session schedule and PyTorch build ran on one placement per GPU. TTFT includes host lookup, any restore, suffix computation and token delivery. Small cross-device differences describe these two placements. [Complete paired table](../../results/shared-budget-b300/README.md) · [Twelve verified JSON reports and reproduction commands](../suite.md#compare-the-six-budget-sweeps)

@@ -157,3 +157,23 @@ python agent_cache/plot_shared_budget.py
 ~~~
 
 Verified JSON by retained GPU / pinned host budget in MiB: [0 / 0](../results/shared-budget-h200/blocks-0-0/report.json) · [2 / 0](../results/shared-budget-h200/blocks-8-0/report.json) · [2 / 4](../results/shared-budget-h200/blocks-8-16/report.json) · [2 / 16](../results/shared-budget-h200/blocks-8-64/report.json) · [8 / 4](../results/shared-budget-h200/blocks-32-16/report.json) · [32 / 32](../results/shared-budget-h200/blocks-128-128/report.json).
+
+## Compare the six-budget sweeps
+
+Each budget report contains 480 requests. The paired verifier checks the acquisition manifests and replays each placement against its recorded reference tokens. It then matches the per-turn cache decisions across GPUs. The comparison plots use 48 returning turns per prefix length and layout. Hit percentages and mean saved tokens coincide across devices. The latency figure keeps each device separate on a common millisecond scale. [Technical blog and graphs](blog/h200-agent-cache.md#six-cache-budgets-on-b300-sxm6-ac-and-h200)
+
+| Retained GPU / host KV (MiB) | H200 verified JSON | B300 SXM6 AC verified JSON |
+|---|---|---|
+| 0 / 0 | [H200](../results/shared-budget-h200/blocks-0-0/report.json) | [B300](../results/shared-budget-b300/blocks-0-0/report.json) |
+| 2 / 0 | [H200](../results/shared-budget-h200/blocks-8-0/report.json) | [B300](../results/shared-budget-b300/blocks-8-0/report.json) |
+| 2 / 4 | [H200](../results/shared-budget-h200/blocks-8-16/report.json) | [B300](../results/shared-budget-b300/blocks-8-16/report.json) |
+| 2 / 16 | [H200](../results/shared-budget-h200/blocks-8-64/report.json) | [B300](../results/shared-budget-b300/blocks-8-64/report.json) |
+| 8 / 4 | [H200](../results/shared-budget-h200/blocks-32-16/report.json) | [B300](../results/shared-budget-b300/blocks-32-16/report.json) |
+| 32 / 32 | [H200](../results/shared-budget-h200/blocks-128-128/report.json) | [B300](../results/shared-budget-b300/blocks-128-128/report.json) |
+
+From the repository root, reproduce the common hit-rate and token-savings figures and the paired TTFT figure with Python, NumPy and Matplotlib.
+
+~~~sh
+python agent_cache/plot_shared_budget.py
+python agent_cache/plot_paired_budgets.py
+~~~
