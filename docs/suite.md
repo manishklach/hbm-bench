@@ -177,3 +177,18 @@ From the repository root, reproduce the common hit-rate and token-savings figure
 python agent_cache/plot_shared_budget.py
 python agent_cache/plot_paired_budgets.py
 ~~~
+
+## Replay resumed TTFT percentiles
+
+Each GPU contributes 2,304 returning-turn observations across six budgets, four prefix lengths and two layouts. Within each cell, the all-return series has 48 observations. Full, partial and miss partition those same turns. A full hit includes blocks restored from host memory. TTFT ends when the greedy token reaches the host.
+
+Regenerate the CSV first to verify both sets of acquisition hashes and replay all cache decisions. Then build the figures with Matplotlib. Nearest-rank p50 can differ from the midpoint median in the earlier sweep tables. [Verified CSV with counts and all percentiles](../results/shared-budget-tails/resumed-ttft.csv) · [Technical blog](blog/h200-agent-cache.md#which-returns-set-the-latency-tail-on-h200-and-b300)
+
+~~~sh
+python agent_cache/shared_budget_tails.py
+python agent_cache/plot_budget_tails.py
+~~~
+
+**Figures by GPU / pinned host KV budget (MiB)**
+
+[0 / 0](../results/shared-budget-tails/tails-0-0.png) · [2 / 0](../results/shared-budget-tails/tails-2-0.png) · [2 / 4](../results/shared-budget-tails/tails-2-4.png) · [2 / 16](../results/shared-budget-tails/tails-2-16.png) · [8 / 4](../results/shared-budget-tails/tails-8-4.png) · [32 / 32](../results/shared-budget-tails/tails-32-32.png)

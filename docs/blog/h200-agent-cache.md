@@ -125,3 +125,18 @@ Holding GPU KV at 2 MiB and adding 16 MiB of pinned host capacity brought shared
 ![Four heatmaps on one scale comparing private and shared median resumed TTFT on H200 and B300 across six budgets and four lengths](../../results/shared-budget-b300/paired-ttft.png)
 
 With a 4K prefix and the intermediate 2/4 MiB budget, full hits increased from 11/48 to 19/48 and mean tokens saved from 1,312 to 4,379 on both devices. Median resumed TTFT fell from 9.475 to 1.496 ms on B300 and from 9.289 to 1.436 ms on H200. The same seeded decoder, twelve-session schedule and PyTorch build ran on one placement per GPU. TTFT includes host lookup, any restore, suffix computation and token delivery. Small cross-device differences describe these two placements. [Complete paired table](../../results/shared-budget-b300/README.md) · [Twelve verified JSON reports and reproduction commands](../suite.md#compare-the-six-budget-sweeps)
+
+## Which returns set the latency tail on H200 and B300?
+
+At a 4,096-token starting prefix with 2 MiB of GPU KV and 4 MiB of pinned host KV, sharing reduced p95 resumed TTFT from 11.339 to 3.564 ms on H200 and from 11.553 to 3.699 ms on B300 SXM6 AC. The composition of the tail changed on both devices. The private arm had 31 complete misses among 48 returns; the shared arm had zero. Its slowest return still had to recompute part of its prefix.
+
+![Returning-turn p50, p95 and empirical p99 on H200 and B300 for four prefix lengths. Rows separate all returns, full hits, partial hits and misses. Each panel labels private and shared counts.](../../results/shared-budget-tails/tails-2-4.png)
+
+Each column fixes the initial prefix length. Each row selects a hit class and uses the same vertical scale across lengths. The two counts above each panel give private and shared returns **per GPU**. A blank series means zero observations. For example, the 4K partial-hit panel contains six private and 29 shared returns. Their p95 values were 9.323 and 3.574 ms on H200, and 9.502 and 3.708 ms on B300. Those groups include different turns, so their difference combines timing and class membership.
+
+| 4K layout | Returns per GPU | H200 p50 / p95 / p99 (ms) | B300 p50 / p95 / p99 (ms) |
+|---|---:|---:|---:|
+| Private | 48 | 9.273 / 11.339 / 11.395 | 9.473 / 11.553 / 11.659 |
+| Shared | 48 | 1.434 / 3.564 / 3.591 | 1.495 / 3.699 / 3.717 |
+
+**How much evidence is in p99?** Nearest rank selects observations 24, 46 and 48 for p50, p95 and p99 in a group of 48. Every nonempty group in this sweep has at most 48 returns, so every plotted p99 equals the observed maximum. The twelve synthetic sessions ran on one placement per device. The CSV preserves empty groups and their counts so readers can distinguish missing observations from measured latency. [Verified CSV](../../results/shared-budget-tails/resumed-ttft.csv) · [Figures for all six budgets and replay commands](../suite.md#replay-resumed-ttft-percentiles)
