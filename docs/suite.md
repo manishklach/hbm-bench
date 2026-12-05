@@ -101,3 +101,14 @@ Run from the repository root. The verifier replays trial ordering, timestamps, t
 python kv_swap/wait_sweep.py verify results/kv-wait-h200
 python kv_swap/plot_wait_sweep.py
 ~~~
+
+## Replay the H200 agentic cache traces
+
+Compare four and twelve sessions across six retained GPU/host KV budgets. At 2/16 MiB, the twelve-session trace achieved 36/48 full-prefix hits, of which 4/48 were fully GPU-ready. It recomputed 15,104 prior tokens and recorded a median resumed TTFT of 0.788 ms. Each raw row records the prior block count, GPU blocks, host blocks, recomputed blocks, token and elapsed nanoseconds. Each block represents 256 prior tokens. [Verified JSON](../results/agent-cache-h200/report.json) · [Technical blog and graphs](blog/h200-agent-cache.md)
+
+From the repository root, verify the hashes and independently replay the retention policy with Python. The second command uses Matplotlib to rebuild the capacity graphs.
+
+~~~sh
+python agent_cache/verify.py results/agent-cache-h200
+python agent_cache/plot.py
+~~~
