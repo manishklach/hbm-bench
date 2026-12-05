@@ -19,9 +19,9 @@ sources = {"report.json", "replay.py", "shared_prefix.py"}
 capacity = CAP
 if args.sweep_budget is not None:
     capacity = tuple(args.sweep_budget)
-    if capacity not in CAPS or gpu != "h200":
-        parser.error("Expected an archived H200 sweep budget in blocks")
-    folder = folder.parent / "shared-budget-h200" / f"blocks-{capacity[0]}-{capacity[1]}"
+    if capacity not in CAPS:
+        parser.error("Expected an archived sweep budget in blocks")
+    folder = folder.parent / f"shared-budget-{gpu}" / f"blocks-{capacity[0]}-{capacity[1]}"
     sources.add("shared_budget_sweep.py")
 hashes = dict(line.split()[::-1] for line in (folder / "hashes.txt").read_text().splitlines())
 assert set(hashes) == sources
