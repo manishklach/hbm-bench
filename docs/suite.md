@@ -124,3 +124,16 @@ python agent_cache/partial_prefix.py
 ~~~
 
 The replay rebuilds three CSV tables and the six-panel comparison. The twelve-session trace contains 16 partial hits across 288 observations, with median partial-hit TTFT of 2.593 ms on H200 and 1.849 ms on B300. [Graph and CSV tables](../results/agent-cache-partial/) · [Technical blog](blog/h200-agent-cache.md#partial-prefix-reuse-on-h200-and-b300-sxm6-ac)
+
+## Replay shared and private prefixes on H200
+
+At each starting length the twelve-session replay records 12 initial requests and 48 returns per arm. Use the return rows for resumed TTFT. The verifier reconstructs both retention tiers, tracks the most recent session for each reusable block, checks the matching schedules and fresh suffixes, and validates greedy tokens against full recomputation. At 4K, shared returns averaged 4,379 saved prior tokens, including 3,157 from blocks last touched by another session. [Verified JSON](../results/shared-prefix-h200/report.json) · [Full hit counts and timings](../results/shared-prefix-h200/README.md)
+
+From the repository root, run the verifier for the numerical table or the Matplotlib script to verify first and rebuild the six-panel figure.
+
+~~~sh
+python agent_cache/verify_shared.py
+python agent_cache/plot_shared.py
+~~~
+
+[Technical blog and graphs](blog/h200-agent-cache.md#when-twelve-agents-share-the-same-starting-prefix)

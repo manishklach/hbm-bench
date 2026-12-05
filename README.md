@@ -172,4 +172,6 @@ The four-session trace reached 13/16 full hits at 2/4 MiB GPU/host, compared wit
 
 The twelve-session trace recorded 16 partial hits in 288 turn/budget observations. Median resumed TTFT for partial hits was 2.593 ms on H200 and 1.849 ms on B300. On both devices, increasing pinned host cache from 0 to 16 MiB at a fixed 2 MiB GPU budget raised mean prior tokens saved per return from 240 to 1,264. [Technical blog and graphs](docs/blog/h200-agent-cache.md#partial-prefix-reuse-on-h200-and-b300-sxm6-ac) · [H200 JSON](results/agent-cache-h200/report.json) · [B300 JSON](results/agent-cache-b300/report.json)
 
-[Shared versus private agent prefixes on H200](results/shared-prefix-h200/) compares cross-session reuse, tokens saved and resumed TTFT at 512, 1,024, 2,048 and 4,096 tokens.
+### Shared versus private prefixes on H200
+
+At 4,096 initial tokens, sharing raised full-prefix hits from 11/48 to 19/48 and mean prior tokens saved per return from 1,312 to 4,379. Median resumed TTFT fell from 9.533 to 1.442 ms. [Graphs for all four lengths](docs/blog/h200-agent-cache.md#when-twelve-agents-share-the-same-starting-prefix) · [Verified per-request JSON](results/shared-prefix-h200/report.json) · [Replay guide](docs/suite.md#replay-shared-and-private-prefixes-on-h200)

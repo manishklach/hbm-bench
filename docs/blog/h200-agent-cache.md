@@ -43,3 +43,22 @@ Each reusable block saves 256 prior tokens. The middle panels average savings ov
 | 12 | Miss | 145 | 3.382 ms | 2.567 ms |
 
 A full hit can include a host restore. A partial hit requires recomputation from the first missing block onward. In both traces its median time to first token fell between the full-hit and miss medians. The bottom panels show the spread behind those medians. Prefix lengths and cache budgets differ across classes, and each GPU contributed one placement. These timings describe the observed returns. [Timing ranges](../../results/agent-cache-partial/ttft.csv) · [Offline replay](../suite.md#replay-partial-prefix-results)
+
+## When twelve agents share the same starting prefix
+
+At 4,096 initial tokens, sharing reduced median resumed time to first token from 9.533 to 1.442 ms on the H200. Yet only 19 of the 48 shared returns recovered their entire history. The other 29 recovered a partial prefix, enough to avoid substantial recomputation. [Verified per-request JSON](../../results/shared-prefix-h200/report.json)
+
+![Private and shared prefixes at 512, 1K, 2K and 4K tokens. Six panels compare full hits, any reuse, cross-session hits, total and cross-session tokens saved, and resumed TTFT.](../../results/shared-prefix-h200/returning-turns.png)
+
+Each bar covers 48 returning turns: four per session. Each pair used the same return order, fresh suffix tokens, 2 MiB GPU budget and 4 MiB pinned host budget. The shared arm gave all twelve sessions identical initial tokens; the private arm generated a separate prefix for each session. Both arms began with empty retained tiers. The first requests are counted separately in the [complete results table](../../results/shared-prefix-h200/README.md).
+
+| Initial tokens | Full hits, private → shared | Mean tokens saved per return, private → shared | Median resumed TTFT, private → shared |
+|---:|---:|---:|---:|
+| 512 | 26 → 32 | 677 → 960 | 0.649 → 0.521 ms |
+| 1,024 | 20 → 28 | 843 → 1,445 | 2.585 → 0.560 ms |
+| 2,048 | 17 → 26 | 1,040 → 2,448 | 4.516 → 0.714 ms |
+| 4,096 | 11 → 19 | 1,312 → 4,379 | 9.533 → 1.442 ms |
+
+**What crossed session boundaries?** At every length, 37/48 shared returns reused at least one block last touched by another session. Private prefixes yielded zero such returns. The frequency stayed constant while the amount reused grew: cross-session blocks contributed 395 tokens per return at 512 and 3,157 at 4,096. Total savings can exceed the initial prefix length because the reusable history also includes earlier turns.
+
+TTFT includes host lookup, any host-to-device restores, recomputation, processing the fresh 256 tokens and delivering the greedy token to the host. One H200 ran each synthetic trace once. The table describes this schedule and retention budget. [Verification and graph reproduction](../suite.md#replay-shared-and-private-prefixes-on-h200)
