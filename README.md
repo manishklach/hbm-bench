@@ -180,4 +180,6 @@ At 4,096 initial tokens, sharing raised full-prefix hits from 11/48 to 19/48 and
 
 Both GPUs matched on all 480 cache outcomes. At 4K, sharing lowered median resumed TTFT from 9.406 to 1.495 ms on B300 and from 9.533 to 1.442 ms on H200. [Paired hit-rate, token-savings and latency graphs](docs/blog/h200-agent-cache.md#shared-prefixes-on-b300-sxm6-ac-and-h200) · [Verified B300 JSON](results/shared-prefix-b300/report.json) · [Verified H200 JSON](results/shared-prefix-h200/report.json)
 
-[Six-budget H200 shared-prefix sweep](results/shared-budget-h200/) compares full hits, any reuse, cross-session hits, tokens saved and resumed TTFT for 512 through 4,096 initial tokens.
+### Six cache budgets on H200
+
+With 2 MiB of GPU KV and 16 MiB of pinned host KV, shared prefixes achieved 48/48 full hits at 512, 1,024, 2,048 and 4,096 tokens. Private full hits fell from 48/48 to 22/48 across those lengths. [Shared and private hit rates, token savings and resumed TTFT](docs/blog/h200-agent-cache.md#how-the-kv-budget-changes-the-benefit-of-sharing-on-h200) · [All six verified JSON reports and replay](docs/suite.md#replay-the-six-budget-h200-prefix-sweep)

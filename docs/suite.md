@@ -147,3 +147,13 @@ Rebuild the figure from the repository root with Python and Matplotlib.
 ~~~sh
 python agent_cache/plot_shared_compare.py
 ~~~
+
+## Replay the six-budget H200 prefix sweep
+
+Run the command below from the repository root with Python and Matplotlib. It verifies the source and report hashes for each budget, reconstructs the two cache tiers and cross-session provenance, and checks all 2,880 recorded requests against the trace and reference tokens. The figures use the 2,304 returning requests, excluding initial requests. Each private/shared panel pair uses the same scale. [Technical blog and figures](blog/h200-agent-cache.md#how-the-kv-budget-changes-the-benefit-of-sharing-on-h200)
+
+~~~sh
+python agent_cache/plot_shared_budget.py
+~~~
+
+Verified JSON by retained GPU / pinned host budget in MiB: [0 / 0](../results/shared-budget-h200/blocks-0-0/report.json) · [2 / 0](../results/shared-budget-h200/blocks-8-0/report.json) · [2 / 4](../results/shared-budget-h200/blocks-8-16/report.json) · [2 / 16](../results/shared-budget-h200/blocks-8-64/report.json) · [8 / 4](../results/shared-budget-h200/blocks-32-16/report.json) · [32 / 32](../results/shared-budget-h200/blocks-128-128/report.json).
